@@ -42,6 +42,8 @@ var _base_sprite_y: float = 0.0
 var _health_bar_width: float = 18.0
 var _attack_timer: float = 0.0
 var _shoot_timer: float = 0.0
+var _hit_flash_material: ShaderMaterial
+var _flash_tween: Tween
 
 func _ready() -> void:
 	motion_mode = MOTION_MODE_FLOATING
@@ -50,6 +52,7 @@ func _ready() -> void:
 	add_to_group("enemies")
 	if sprite:
 		_base_sprite_y = sprite.position.y
+		_hit_flash_material = HitFlash.attach(sprite)
 		_play_idle_animation()
 	if health_fill:
 		_health_bar_width = health_fill.size.x
@@ -195,9 +198,7 @@ func take_damage(amount: int = 1) -> void:
 	_health = maxi(_health - amount, 0)
 	_update_health_bar()
 	if sprite:
-		sprite.modulate = Color(1.0, 0.35, 0.35, 1.0)
-		var tween := create_tween()
-		tween.tween_property(sprite, "modulate", Color.WHITE, 0.12)
+		_flash_tween = HitFlash.play(self, sprite, _hit_flash_material, _flash_tween, Color(1.0, 0.1, 0.1, 1.0), 0.95, 0.25)
 	if _health <= 0:
 		_spawn_destroy_sprite()
 		_spawn_health_drop()

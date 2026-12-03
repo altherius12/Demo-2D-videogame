@@ -417,43 +417,10 @@ func heal(amount: int = 20) -> bool:
 func _setup_hit_flash_shader() -> void:
 	if not animated_sprite or _hit_flash_material:
 		return
-	var shader := Shader.new()
-	shader.code = """shader_type canvas_item;
-uniform vec4 flash_color : source_color = vec4(1.0, 0.1, 0.1, 1.0);
-uniform float flash_amount : hint_range(0.0, 1.0) = 0.0;
-
-void fragment() {
-	vec4 tex = texture(TEXTURE, UV) * COLOR;
-	float lum = max(tex.r, max(tex.g, tex.b));
-	float mask = smoothstep(0.08, 0.35, lum) * flash_amount;
-	tex.rgb = mix(tex.rgb, flash_color.rgb, mask);
-	COLOR = tex;
-}
-"""
-	_hit_flash_material = ShaderMaterial.new()
-	_hit_flash_material.shader = shader
-	animated_sprite.material = _hit_flash_material
+	_hit_flash_material = HitFlash.attach(animated_sprite)
 
 func _flash_sprite(color: Color, intensity: float, duration: float) -> void:
-	if not animated_sprite:
-		return
-	if _flash_tween and _flash_tween.is_valid():
-		_flash_tween.kill()
-	if _hit_flash_material:
-		_hit_flash_material.set_shader_parameter("flash_color", color)
-		_hit_flash_material.set_shader_parameter("flash_amount", intensity)
-		_flash_tween = create_tween()
-		_flash_tween.tween_interval(duration * 0.3)
-		_flash_tween.tween_method(
-			func(val: float) -> void: _hit_flash_material.set_shader_parameter("flash_amount", val),
-			intensity,
-			0.0,
-			duration * 0.7
-		)
-	else:
-		animated_sprite.modulate = color
-		_flash_tween = create_tween()
-		_flash_tween.tween_property(animated_sprite, "modulate", Color.WHITE, duration)
+	_flash_tween = HitFlash.play(self, animated_sprite, _hit_flash_material, _flash_tween, color, intensity, duration)
 
 func _update_health_bar() -> void:
 	var max_hp := maxi(max_health, 1)
