@@ -1,0 +1,75 @@
+[gd_scene format=3 uid="uid://83l0w36rvn67"]
+
+[ext_resource type="Script" uid="uid://c241vjwesndhd" path="res://Scenes/scripts/health_pickup.gd" id="1_pickup"]
+[ext_resource type="Texture2D" uid="uid://vioo6ljdxsit" path="res://Health_Main_Charachter/Health_01.png" id="2_health_tex"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h0"]
+atlas = ExtResource("2_health_tex")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h1"]
+atlas = ExtResource("2_health_tex")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h2"]
+atlas = ExtResource("2_health_tex")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h3"]
+atlas = ExtResource("2_health_tex")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h4"]
+atlas = ExtResource("2_health_tex")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h5"]
+atlas = ExtResource("2_health_tex")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h6"]
+atlas = ExtResource("2_health_tex")
+region = Rect2(192, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_gvws8"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h6")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
+radius = 12.0
+
+[node name="HealthPickup" type="Area2D" unique_id=396487267]
+script = ExtResource("1_pickup")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=997786156]
+sprite_frames = SubResource("SpriteFrames_gvws8")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1548083371]
+shape = SubResource("CircleShape2D_pickup")

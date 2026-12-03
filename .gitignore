@@ -1,3 +1,9 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Exported build binaries
+/build/
+/APK.Testdemo/
+*.apk
+*.idsig

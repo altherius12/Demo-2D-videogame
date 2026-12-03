@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://m6lt2b2ahd0n"]
+
+[ext_resource type="Script" uid="uid://m3wo5215wcr5" path="res://Scenes/scripts/portal.gd" id="1_portal"]
+[ext_resource type="Texture2D" uid="uid://dttjlj1k61417" path="res://Scenary/portal.png" id="2_portal_tex"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_portal_0"]
+atlas = ExtResource("2_portal_tex")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_portal_1"]
+atlas = ExtResource("2_portal_tex")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_portal_2"]
+atlas = ExtResource("2_portal_tex")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_portal_3"]
+atlas = ExtResource("2_portal_tex")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_portal"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_portal_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_portal_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_portal_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_portal_3")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_portal"]
+radius = 13.0
+height = 30.0
+
+[node name="Portal" type="Area2D" unique_id=1469323227]
+script = ExtResource("1_portal")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1706750630]
+scale = Vector2(1.15, 1.15)
+sprite_frames = SubResource("SpriteFrames_portal")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1008033346]
+shape = SubResource("CapsuleShape2D_portal")
