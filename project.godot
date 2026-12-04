@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="My demo"
-run/main_scene="uid://dwj57x8kis425"
+run/main_scene="res://Scenes/main_menu.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[autoload]
+
+MusicManager="*res://Scenes/scripts/music_manager.gd"
 
 [display]
 

@@ -46,6 +46,9 @@ const WEAPON_CONFIGS := [
 	},
 ]
 
+const REVOLVER_SFX: AudioStream = preload("res://SFX/revolver_shot.wav")
+const SUBMACHINE_SFX: AudioStream = preload("res://SFX/submachine_shot.wav")
+
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var health_fill: ColorRect = get_node_or_null("HUD/HealthBarBg/HealthBarFill") as ColorRect
 @onready var health_label: Label = get_node_or_null("HUD/HealthBarBg/HealthLabel") as Label
@@ -63,6 +66,8 @@ var _fire_cooldown: float = 0.0
 var _weapon_base_x: float = 11.0
 var _current_weapon_index: int = 1
 var _muzzle_offset: Vector2 = Vector2(22.0, -2.0)
+var _revolver_sfx_player: AudioStreamPlayer = null
+var _submachine_sfx_player: AudioStreamPlayer = null
 var _health: int = 100
 var _invulnerability_timer: float = 0.0
 var _health_bar_width: float = 194.0
@@ -141,7 +146,14 @@ func _physics_process(delta: float) -> void:
 	_update_weapon(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _is_dead or not (event is InputEventKey and event.pressed and not event.echo):
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	match event.keycode:
+		KEY_ESCAPE:
+			MusicManager.stop_music()
+			get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")
+			return
+	if _is_dead:
 		return
 	match event.keycode:
 		KEY_1:
@@ -276,6 +288,11 @@ func _shoot() -> void:
 	if use_vfx:
 		_spawn_muzzle_flash(parent_scene, muzzle.global_position, weapon_pivot.global_rotation)
 
+	if _current_weapon_index == 0:
+		_play_revolver_sfx()
+	elif _current_weapon_index == 1:
+		_play_submachine_sfx()
+
 	# Pequeño efecto de retroceso (recoil) en el arma y pulso en el crosshair al disparar
 	if weapon_sprite:
 		weapon_sprite.position.x = _weapon_base_x - 3.5
@@ -284,6 +301,23 @@ func _shoot() -> void:
 
 var _muzzle_flash_tex: Texture2D
 var _muzzle_add_mat: CanvasItemMaterial
+
+func _play_revolver_sfx() -> void:
+	if not _revolver_sfx_player:
+		_revolver_sfx_player = AudioStreamPlayer.new()
+		_revolver_sfx_player.stream = REVOLVER_SFX
+		_revolver_sfx_player.volume_db = -4.0
+		add_child(_revolver_sfx_player)
+	_revolver_sfx_player.play()
+
+func _play_submachine_sfx() -> void:
+	if not _submachine_sfx_player:
+		_submachine_sfx_player = AudioStreamPlayer.new()
+		_submachine_sfx_player.stream = SUBMACHINE_SFX
+		_submachine_sfx_player.volume_db = -7.0
+		add_child(_submachine_sfx_player)
+	_submachine_sfx_player.pitch_scale = randf_range(0.96, 1.04)
+	_submachine_sfx_player.play()
 
 func _spawn_muzzle_flash(parent_scene: Node, pos: Vector2, rot: float) -> void:
 	if _muzzle_add_mat == null:
@@ -417,10 +451,43 @@ func heal(amount: int = 20) -> bool:
 func _setup_hit_flash_shader() -> void:
 	if not animated_sprite or _hit_flash_material:
 		return
-	_hit_flash_material = HitFlash.attach(animated_sprite)
+	var shader := Shader.new()
+	shader.code = """shader_type canvas_item;
+uniform vec4 flash_color : source_color = vec4(1.0, 0.1, 0.1, 1.0);
+uniform float flash_amount : hint_range(0.0, 1.0) = 0.0;
+
+void fragment() {
+	vec4 tex = texture(TEXTURE, UV) * COLOR;
+	float lum = max(tex.r, max(tex.g, tex.b));
+	float mask = smoothstep(0.08, 0.35, lum) * flash_amount;
+	tex.rgb = mix(tex.rgb, flash_color.rgb, mask);
+	COLOR = tex;
+}
+"""
+	_hit_flash_material = ShaderMaterial.new()
+	_hit_flash_material.shader = shader
+	animated_sprite.material = _hit_flash_material
 
 func _flash_sprite(color: Color, intensity: float, duration: float) -> void:
-	_flash_tween = HitFlash.play(self, animated_sprite, _hit_flash_material, _flash_tween, color, intensity, duration)
+	if not animated_sprite:
+		return
+	if _flash_tween and _flash_tween.is_valid():
+		_flash_tween.kill()
+	if _hit_flash_material:
+		_hit_flash_material.set_shader_parameter("flash_color", color)
+		_hit_flash_material.set_shader_parameter("flash_amount", intensity)
+		_flash_tween = create_tween()
+		_flash_tween.tween_interval(duration * 0.3)
+		_flash_tween.tween_method(
+			func(val: float) -> void: _hit_flash_material.set_shader_parameter("flash_amount", val),
+			intensity,
+			0.0,
+			duration * 0.7
+		)
+	else:
+		animated_sprite.modulate = color
+		_flash_tween = create_tween()
+		_flash_tween.tween_property(animated_sprite, "modulate", Color.WHITE, duration)
 
 func _update_health_bar() -> void:
 	var max_hp := maxi(max_health, 1)

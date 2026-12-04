@@ -22,8 +22,8 @@ var _aim_knob: Vector2 = Vector2.ZERO
 
 @onready var move_pad: Control = $MovePad
 @onready var aim_pad: Control = $AimPad
-@onready var revolver_button: Button = get_node_or_null("Revolver") as Button
-@onready var submachine_button: Button = get_node_or_null("Submachine") as Button
+@onready var revolver_button: BaseButton = get_node_or_null("Revolver") as BaseButton
+@onready var submachine_button: BaseButton = get_node_or_null("Submachine") as BaseButton
 @onready var swap_button: Button = get_node_or_null("SwapWeaponBtn") as Button
 
 func _ready() -> void:
@@ -43,8 +43,8 @@ func _ready() -> void:
 
 func set_weapon_label(weapon_name: String) -> void:
 	var upper_name := weapon_name.to_upper()
-	var active_mod := Color(0.25, 1.0, 1.0, 1.0)
-	var inactive_mod := Color(0.72, 0.74, 0.8, 0.72)
+	var active_mod := Color(1.0, 1.0, 1.0, 1.0)
+	var inactive_mod := Color(0.55, 0.55, 0.55, 0.72)
 	if revolver_button:
 		revolver_button.modulate = active_mod if upper_name == "REVOLVER" else inactive_mod
 	if submachine_button:
