@@ -9,16 +9,21 @@ const CARD_FRAME_TEX := preload("res://UI/card_frame_cyan.png")
 @onready var _flash: ColorRect = $Flash
 
 var _interactive_buttons: Array[BaseButton] = []
+var _unlocked_cards: Array[BaseButton] = []
 
 func _ready() -> void:
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_btn_back.focus_mode = Control.FOCUS_ALL
 	_btn_back.modulate = Color(0.9, 0.9, 0.9, 1.0)
-	_btn_back.mouse_entered.connect(_on_card_hover.bind(_btn_back))
-	_btn_back.mouse_exited.connect(_on_card_unhover.bind(_btn_back))
+	_btn_back.mouse_entered.connect(_on_focusable_mouse_entered.bind(_btn_back))
+	_btn_back.mouse_exited.connect(_on_focusable_mouse_exited.bind(_btn_back))
+	_btn_back.focus_entered.connect(_on_card_hover.bind(_btn_back))
+	_btn_back.focus_exited.connect(_on_card_unhover.bind(_btn_back))
 	_btn_back.pressed.connect(_on_back)
 	_interactive_buttons.append(_btn_back)
 
 	_build_cards()
+	_setup_controller_focus()
 
 	_flash.color = Color(0, 0, 0, 1)
 	var t := create_tween()
@@ -27,6 +32,18 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		_on_back()
+		return
+	if get_viewport().gui_get_focus_owner() == null and (
+		event.is_action_pressed("ui_left")
+		or event.is_action_pressed("ui_right")
+		or event.is_action_pressed("ui_up")
+		or event.is_action_pressed("ui_down")
+		or event.is_action_pressed("ui_accept")
+	):
+		if not _unlocked_cards.is_empty():
+			_unlocked_cards[0].grab_focus()
+		else:
+			_btn_back.grab_focus()
 
 func _build_cards() -> void:
 	for child in _cards_row.get_children():
@@ -41,7 +58,7 @@ func _build_cards() -> void:
 		var card := Button.new()
 		card.custom_minimum_size = CARD_SIZE
 		card.text = ""
-		card.focus_mode = Control.FOCUS_NONE
+		card.focus_mode = Control.FOCUS_ALL if unlocked else Control.FOCUS_NONE
 		_clear_button_boxes(card)
 
 		var preview_path: String = info.get("preview", "")
@@ -84,14 +101,43 @@ func _build_cards() -> void:
 
 		if unlocked:
 			var path: String = info["path"]
-			card.mouse_entered.connect(_on_card_hover.bind(card))
-			card.mouse_exited.connect(_on_card_unhover.bind(card))
+			card.mouse_entered.connect(_on_focusable_mouse_entered.bind(card))
+			card.mouse_exited.connect(_on_focusable_mouse_exited.bind(card))
+			card.focus_entered.connect(_on_card_hover.bind(card))
+			card.focus_exited.connect(_on_card_unhover.bind(card))
 			card.pressed.connect(_on_level_selected.bind(path))
 			_interactive_buttons.append(card)
+			_unlocked_cards.append(card)
 		else:
 			card.disabled = true
 
 		_cards_row.add_child(card)
+
+func _setup_controller_focus() -> void:
+	for i in range(_unlocked_cards.size()):
+		var card := _unlocked_cards[i]
+		if i > 0:
+			card.focus_neighbor_left = card.get_path_to(_unlocked_cards[i - 1])
+		if i + 1 < _unlocked_cards.size():
+			card.focus_neighbor_right = card.get_path_to(_unlocked_cards[i + 1])
+		card.focus_neighbor_bottom = card.get_path_to(_btn_back)
+	if not _unlocked_cards.is_empty():
+		_btn_back.focus_neighbor_top = _btn_back.get_path_to(_unlocked_cards[0])
+		_unlocked_cards[0].grab_focus.call_deferred()
+	else:
+		_btn_back.grab_focus.call_deferred()
+
+func _on_focusable_mouse_entered(btn: BaseButton) -> void:
+	if not btn.has_focus():
+		btn.grab_focus()
+	else:
+		_on_card_hover(btn)
+
+func _on_focusable_mouse_exited(btn: BaseButton) -> void:
+	if btn.has_focus():
+		btn.release_focus()
+	else:
+		_on_card_unhover(btn)
 
 func _clear_button_boxes(btn: Button) -> void:
 	var empty := StyleBoxEmpty.new()

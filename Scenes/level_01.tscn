@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://un6nvrr4666m" path="res://Scenes/scripts/level_01.gd" id="1_lvl1"]
 [ext_resource type="Texture2D" uid="uid://u0grsnr6p88s" path="res://Floor/Floor_01.png" id="2_gn5x3"]
 [ext_resource type="PackedScene" uid="uid://bhar7mgqdsufr" path="res://Scenes/player.tscn" id="2_player"]
-[ext_resource type="PackedScene" uid="uid://m6lt2b2ahd0n" path="res://Scenes/portal.tscn" id="9_portal"]
 [ext_resource type="Texture2D" uid="uid://b2o5aq1i6fijn" path="res://Scenary/Brick_01_right.png" id="3_cs32c"]
 [ext_resource type="PackedScene" uid="uid://ehi8lntgugts" path="res://Scenes/enemy.tscn" id="4_enemy"]
 [ext_resource type="Texture2D" uid="uid://xil0cwi2gf71" path="res://Scenary/Brick_02_down.png" id="5_i5yiq"]
@@ -11,8 +10,9 @@
 [ext_resource type="Texture2D" uid="uid://ddi1rbsorje2h" path="res://Scenary/Walls__01.png" id="7_0h1yu"]
 [ext_resource type="Texture2D" uid="uid://c1rjw1npqkry6" path="res://Scenary/Brick_02_left.png" id="7_ptkrl"]
 [ext_resource type="PackedScene" uid="uid://dji5hhw1i4p2b" path="res://Scenes/enemy_02.tscn" id="8_enemy02"]
-[ext_resource type="Texture2D" path="res://Backgrounds/alien_planet_frame1.png" id="10_alien1"]
-[ext_resource type="AudioStream" path="res://Music/Sunset_Over_Level_Eight.mp3" id="11_music"]
+[ext_resource type="PackedScene" uid="uid://m6lt2b2ahd0n" path="res://Scenes/portal.tscn" id="9_portal"]
+[ext_resource type="Texture2D" uid="uid://ek5kfxn4mb0g" path="res://Backgrounds/alien_planet_frame1.png" id="10_alien1"]
+[ext_resource type="AudioStream" uid="uid://ixn6augrlsfv" path="res://Music/Sunset_Over_Level_Eight.mp3" id="11_music"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0h1yu"]
 texture = ExtResource("2_gn5x3")
@@ -297,7 +297,6 @@ unique_name_in_owner = true
 position = Vector2(300, 60)
 target_scene_path = "res://Scenes/level_02.tscn"
 
-[node name="Music" type="AudioStreamPlayer" parent="."]
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=1352861217]
 stream = ExtResource("11_music")
 volume_db = -6.0
-autoplay = false

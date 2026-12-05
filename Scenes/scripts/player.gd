@@ -17,11 +17,12 @@ signal died
 @export var invulnerability_time: float = 0.6
 
 @export_group("Weapon Settings")
-@export_enum("Revolver", "Submachine") var starting_weapon: int = 1
+@export_enum("Revolver", "Submachine", "Shotgun") var starting_weapon: int = 1
 @export var bullet_scene: PackedScene = preload("res://Scenes/bullet.tscn")
 @export var fire_rate: float = 0.11
 @export var bullet_speed: float = 340.0
 @export var bullet_damage: int = 1
+@export_range(0.2, 2.0, 0.1) var aim_sensitivity: float = 1.0
 
 const WEAPON_CONFIGS := [
 	{
@@ -43,6 +44,22 @@ const WEAPON_CONFIGS := [
 		"muzzle_offset": Vector2(22.0, -2.0),
 		"enable_vfx": true,
 		"hide_bullet_sprite": true,
+	},
+	{
+		"name": "Shotgun",
+		"texture_path": "res://Weapons/Shotgun_01.png",
+		"fire_rate": 0.78,
+		"bullet_speed": 310.0,
+		"damage": 2,
+		"pellet_count": 5,
+		"spread_degrees": 24.0,
+		"bullet_lifetime": 0.42,
+		"recoil": 6.5,
+		"muzzle_offset": Vector2(24.0, -2.0),
+		"enable_vfx": true,
+		"hide_bullet_sprite": false,
+		"vfx_primary_color": Color(1.0, 0.72, 0.15, 1.0),
+		"vfx_secondary_color": Color(1.0, 0.1, 0.94, 1.0),
 	},
 ]
 
@@ -75,10 +92,15 @@ var _is_dead: bool = false
 var _crosshair_base_scale: Vector2 = Vector2(0.5, 0.5)
 var _hit_flash_material: ShaderMaterial
 var _flash_tween: Tween
+var _using_gamepad_aim: bool = false
+var _has_gamepad_aim_dir: bool = false
+var _gamepad_aim_dir: Vector2 = Vector2.RIGHT
+var _gamepad_aim_distance: float = 48.0
 
 func _ready() -> void:
 	motion_mode = MOTION_MODE_FLOATING
 	_health = maxi(max_health, 1)
+	_load_aim_sensitivity()
 	if health_fill:
 		_health_bar_width = health_fill.size.x
 	_update_health_bar()
@@ -117,13 +139,15 @@ func _physics_process(delta: float) -> void:
 		_invulnerability_timer -= delta
 	if _is_dead:
 		return
-	var pressing_w := Input.is_action_pressed("move_up") or Input.is_physical_key_pressed(KEY_W)
-	var pressing_s := Input.is_action_pressed("move_down") or Input.is_physical_key_pressed(KEY_S)
-	var move_x := Input.get_axis("move_left", "move_right")
-	var move_y := (-1.0 if pressing_w else 0.0) + (1.0 if pressing_s else 0.0)
-	var input_vector := Vector2(move_x, move_y)
-	if input_vector.length() > 1.0:
-		input_vector = input_vector.normalized()
+	var input_vector := Input.get_vector("move_left", "move_right", "move_up", "move_down", 0.2)
+	if input_vector == Vector2.ZERO:
+		var kb_x := (-1.0 if Input.is_physical_key_pressed(KEY_A) else 0.0) + (1.0 if Input.is_physical_key_pressed(KEY_D) else 0.0)
+		var kb_y := (-1.0 if Input.is_physical_key_pressed(KEY_W) else 0.0) + (1.0 if Input.is_physical_key_pressed(KEY_S) else 0.0)
+		input_vector = Vector2(kb_x, kb_y)
+		if input_vector.length() > 1.0:
+			input_vector = input_vector.normalized()
+	var move_x := input_vector.x
+	var move_y := input_vector.y
 
 	if input_vector == Vector2.ZERO and mobile_controls and mobile_controls.get("is_touch_moving"):
 		input_vector = mobile_controls.get("move_vector")
@@ -143,23 +167,34 @@ func _physics_process(delta: float) -> void:
 		_play_animation(_current_facing_animation, false)
 
 	move_and_slide()
+	_update_gamepad_aim(input_vector, delta)
 	_update_weapon(delta)
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and event.relative.length_squared() > 2.0:
+		_using_gamepad_aim = false
+	elif (event is InputEventJoypadButton and event.pressed) \
+			or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.25):
+		if not _using_gamepad_aim:
+			_using_gamepad_aim = true
+			if not _has_gamepad_aim_dir:
+				_gamepad_aim_dir = _get_facing_vector()
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):
-		return
-	match event.keycode:
-		KEY_ESCAPE:
-			MusicManager.stop_music()
-			get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")
-			return
 	if _is_dead:
+		return
+	if event.is_action_pressed("swap_weapon"):
+		_toggle_weapon()
+		return
+	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	match event.keycode:
 		KEY_1:
 			_equip_weapon(0)
 		KEY_2:
 			_equip_weapon(1)
+		KEY_3:
+			_equip_weapon(2)
 		KEY_Q:
 			_toggle_weapon()
 
@@ -222,12 +257,51 @@ func _equip_weapon(index: int) -> void:
 	if mobile_controls and mobile_controls.has_method("set_weapon_label"):
 		mobile_controls.set_weapon_label(cfg["name"])
 
+func _get_facing_vector() -> Vector2:
+	match _current_facing_animation:
+		up_animation:
+			return Vector2.UP
+		down_animation:
+			return Vector2.DOWN
+		left_input_animation:
+			return Vector2.LEFT
+		right_input_animation:
+			return Vector2.RIGHT
+	return Vector2.RIGHT
+
+func _load_aim_sensitivity() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load("user://controls_settings.cfg") == OK:
+		set_aim_sensitivity(float(cfg.get_value("controls", "aim_sensitivity", 1.0)))
+
+func set_aim_sensitivity(value: float) -> void:
+	aim_sensitivity = clampf(value, 0.2, 2.0)
+
+func _update_gamepad_aim(move_input: Vector2, delta: float) -> void:
+	var stick_aim := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down", 0.22)
+	if stick_aim.length() > 0.0:
+		var target_dir := stick_aim.normalized()
+		if not _has_gamepad_aim_dir or not _using_gamepad_aim:
+			_gamepad_aim_dir = target_dir
+		else:
+			var max_step := delta * 14.0 * clampf(aim_sensitivity, 0.2, 2.0)
+			var next_angle := rotate_toward(_gamepad_aim_dir.angle(), target_dir.angle(), max_step)
+			_gamepad_aim_dir = Vector2.RIGHT.rotated(next_angle)
+		_gamepad_aim_distance = 48.0 * clampf(0.85 + stick_aim.length() * 0.25 * aim_sensitivity, 0.75, 1.35)
+		_has_gamepad_aim_dir = true
+		_using_gamepad_aim = true
+	elif _using_gamepad_aim and not _has_gamepad_aim_dir and move_input.length() > 0.2:
+		_gamepad_aim_dir = move_input.normalized()
+
 func _get_aim_target_position() -> Vector2:
 	if mobile_controls and mobile_controls.get("is_touch_aiming"):
 		var aim_dir: Vector2 = mobile_controls.get("aim_direction")
 		if aim_dir != Vector2.ZERO:
 			var origin := weapon_pivot.global_position if weapon_pivot else global_position
 			return origin + aim_dir * 45.0
+	if _using_gamepad_aim and _gamepad_aim_dir != Vector2.ZERO:
+		var origin := weapon_pivot.global_position if weapon_pivot else global_position
+		return origin + _gamepad_aim_dir * _gamepad_aim_distance
 	return get_global_mouse_position()
 
 func _update_weapon(delta: float) -> void:
@@ -253,7 +327,7 @@ func _update_weapon(delta: float) -> void:
 	var touch_shoot: bool = mobile_controls != null and bool(mobile_controls.get("wants_shoot"))
 	var touch_busy: bool = mobile_controls != null and mobile_controls.has_method("is_touch_active") and bool(mobile_controls.call("is_touch_active"))
 	var desktop_shoot: bool = (not touch_busy and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) \
-		or Input.is_action_pressed("ui_accept") \
+		or Input.is_action_pressed("shoot") \
 		or Input.is_physical_key_pressed(KEY_SPACE)
 
 	if (touch_shoot or desktop_shoot) and _fire_cooldown <= 0.0:
@@ -265,37 +339,53 @@ func _shoot() -> void:
 
 	_fire_cooldown = fire_rate
 
-	var bullet := bullet_scene.instantiate() as Area2D
-	if not bullet:
-		return
-
-	var shoot_dir := Vector2.RIGHT.rotated(weapon_pivot.global_rotation)
+	var base_angle := weapon_pivot.global_rotation
 	var cfg: Dictionary = WEAPON_CONFIGS[_current_weapon_index]
+	var pellet_count := maxi(int(cfg.get("pellet_count", 1)), 1)
+	var spread_rad := deg_to_rad(float(cfg.get("spread_degrees", 0.0)))
 	var use_vfx: bool = bool(cfg.get("enable_vfx", false))
 	var hide_bullet_tex: bool = bool(cfg.get("hide_bullet_sprite", false))
-
-	bullet.global_position = muzzle.global_position
-	bullet.global_rotation = weapon_pivot.global_rotation
-	bullet.set("direction", shoot_dir)
-	bullet.set("speed", bullet_speed)
-	bullet.set("damage", bullet_damage)
-	bullet.set("enable_vfx", use_vfx)
-	bullet.set("hide_bullet_sprite", hide_bullet_tex)
-
 	var parent_scene := get_tree().current_scene if get_tree().current_scene else get_parent()
-	parent_scene.add_child(bullet)
+
+	for i in range(pellet_count):
+		var bullet := bullet_scene.instantiate() as Area2D
+		if not bullet:
+			continue
+
+		var angle_offset := 0.0
+		if pellet_count > 1 and spread_rad > 0.0:
+			var t := float(i) / float(pellet_count - 1) - 0.5
+			angle_offset = t * spread_rad + randf_range(-0.025, 0.025)
+
+		var pellet_angle := base_angle + angle_offset
+		var shoot_dir := Vector2.RIGHT.rotated(pellet_angle)
+		bullet.global_position = muzzle.global_position
+		bullet.global_rotation = pellet_angle
+		bullet.set("direction", shoot_dir)
+		bullet.set("speed", bullet_speed)
+		bullet.set("damage", bullet_damage)
+		bullet.set("enable_vfx", use_vfx)
+		bullet.set("hide_bullet_sprite", hide_bullet_tex)
+		if cfg.has("bullet_lifetime"):
+			bullet.set("lifetime", float(cfg["bullet_lifetime"]))
+		if cfg.has("vfx_primary_color"):
+			bullet.set("vfx_primary_color", cfg["vfx_primary_color"])
+		if cfg.has("vfx_secondary_color"):
+			bullet.set("vfx_secondary_color", cfg["vfx_secondary_color"])
+
+		parent_scene.add_child(bullet)
 
 	if use_vfx:
-		_spawn_muzzle_flash(parent_scene, muzzle.global_position, weapon_pivot.global_rotation)
+		_spawn_muzzle_flash(parent_scene, muzzle.global_position, base_angle)
 
 	if _current_weapon_index == 0:
 		_play_revolver_sfx()
 	elif _current_weapon_index == 1:
 		_play_submachine_sfx()
 
-	# Pequeño efecto de retroceso (recoil) en el arma y pulso en el crosshair al disparar
+	# Efecto de retroceso (recoil) en el arma y pulso en el crosshair al disparar
 	if weapon_sprite:
-		weapon_sprite.position.x = _weapon_base_x - 3.5
+		weapon_sprite.position.x = _weapon_base_x - float(cfg.get("recoil", 3.5))
 	if crosshair:
 		crosshair.scale = _crosshair_base_scale * 1.35
 

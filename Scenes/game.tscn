@@ -9,9 +9,10 @@
 [ext_resource type="PackedScene" uid="uid://drmrfn6o0xag6" path="res://Scenes/bullet.tscn" id="4_bullet"]
 [ext_resource type="Texture2D" uid="uid://b2o5aq1i6fijn" path="res://Scenary/Brick_01_right.png" id="4_o5yvi"]
 [ext_resource type="PackedScene" uid="uid://m6lt2b2ahd0n" path="res://Scenes/portal.tscn" id="5_portal"]
-[ext_resource type="AudioStream" path="res://Music/Vector_Pursuit.ogg" id="10_music"]
 [ext_resource type="Texture2D" uid="uid://u0grsnr6p88s" path="res://Floor/Floor_01.png" id="6_ldgsr"]
 [ext_resource type="Texture2D" uid="uid://ddi1rbsorje2h" path="res://Scenary/Walls__01.png" id="7_o5yvi"]
+[ext_resource type="PackedScene" uid="uid://dji5hhw1i4p2b" path="res://Scenes/enemy_02.tscn" id="9_rku1e"]
+[ext_resource type="AudioStream" uid="uid://df25hrhdnb1t7" path="res://Music/Vector_Pursuit.ogg" id="10_music"]
 [ext_resource type="Texture2D" uid="uid://beag3ni18xgpb" path="res://Backgrounds/meadow_frame1.png" id="11_meadow1"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_o5yvi"]
@@ -178,9 +179,15 @@ shape = SubResource("RectangleShape2D_7nbq1")
 [node name="player" parent="." unique_id=907654423 instance=ExtResource("1_ebmjs")]
 position = Vector2(1, 1)
 
+[node name="Enemy10" parent="." unique_id=1513313391 instance=ExtResource("9_rku1e")]
+position = Vector2(54, -79)
+
 [node name="Enemy" parent="." unique_id=141016679 instance=ExtResource("2_enemy")]
 position = Vector2(96, -22)
 contact_damage = 10
+
+[node name="Enemy09" parent="." unique_id=1861097019 instance=ExtResource("9_rku1e")]
+position = Vector2(-9, -108)
 
 [node name="Bullet" parent="." unique_id=579227871 instance=ExtResource("4_bullet")]
 position = Vector2(24.000002, -25)
@@ -191,7 +198,6 @@ is_editor_preview = true
 unique_name_in_owner = true
 position = Vector2(-8, -220)
 
-[node name="Music" type="AudioStreamPlayer" parent="."]
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=418650868]
 stream = ExtResource("10_music")
-autoplay = false
 volume_db = -6.0

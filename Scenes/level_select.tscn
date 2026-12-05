@@ -1,10 +1,10 @@
-[gd_scene load_steps=4 format=3 uid="uid://level_select_scene"]
+[gd_scene format=3 uid="uid://cfixl061pl72u"]
 
-[ext_resource type="Script" path="res://Scenes/scripts/level_select.gd" id="1_levelselect"]
-[ext_resource type="Texture2D" path="res://UI/banner_level_selection.png" id="2_banner"]
-[ext_resource type="Texture2D" path="res://UI/btn_back_arrow.png" id="3_back"]
+[ext_resource type="Script" uid="uid://dvdp30wpdkd3l" path="res://Scenes/scripts/level_select.gd" id="1_levelselect"]
+[ext_resource type="Texture2D" uid="uid://df3lahngmjg23" path="res://UI/banner_level_selection.png" id="2_banner"]
+[ext_resource type="Texture2D" uid="uid://c3auum4b4atki" path="res://UI/btn_back_arrow.png" id="3_back"]
 
-[node name="LevelSelect" type="Control"]
+[node name="LevelSelect" type="Control" unique_id=649376009]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,16 +13,16 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_levelselect")
 
-[node name="Bg" type="ColorRect" parent="."]
+[node name="Bg" type="ColorRect" parent="." unique_id=1187527564]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+color = Color(2.5990605e-06, 0.5653319, 0.69753116, 1)
 
-[node name="Banner" type="TextureRect" parent="."]
+[node name="Banner" type="TextureRect" parent="." unique_id=2124990290]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -37,7 +37,7 @@ texture = ExtResource("2_banner")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=31812560]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -45,11 +45,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CardsRow" type="HBoxContainer" parent="Center"]
+[node name="CardsRow" type="HBoxContainer" parent="Center" unique_id=2048151540]
 layout_mode = 2
 theme_override_constants/separation = 28
 
-[node name="BtnBack" type="TextureButton" parent="."]
+[node name="BtnBack" type="TextureButton" parent="." unique_id=886185997]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -59,12 +59,11 @@ offset_top = -104.0
 offset_right = 104.0
 offset_bottom = -32.0
 grow_vertical = 0
-focus_mode = 0
 texture_normal = ExtResource("3_back")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="Flash" type="ColorRect" parent="."]
+[node name="Flash" type="ColorRect" parent="." unique_id=1490480280]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -72,4 +71,4 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0, 0, 0, 0)
+color = Color(0.5286572, 0.39107803, 1, 0)

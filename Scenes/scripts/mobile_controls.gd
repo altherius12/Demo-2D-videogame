@@ -24,7 +24,10 @@ var _aim_knob: Vector2 = Vector2.ZERO
 @onready var aim_pad: Control = $AimPad
 @onready var revolver_button: BaseButton = get_node_or_null("Revolver") as BaseButton
 @onready var submachine_button: BaseButton = get_node_or_null("Submachine") as BaseButton
+@onready var shotgun_button: BaseButton = get_node_or_null("Shotgun") as BaseButton
 @onready var swap_button: Button = get_node_or_null("SwapWeaponBtn") as Button
+
+var _weapon_buttons: Array[Dictionary] = []
 
 func _ready() -> void:
 	var is_mobile := OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
@@ -33,10 +36,18 @@ func _ready() -> void:
 		move_pad.draw.connect(_on_draw_move_pad)
 	if aim_pad:
 		aim_pad.draw.connect(_on_draw_aim_pad)
-	if revolver_button:
-		revolver_button.pressed.connect(func() -> void: select_weapon_requested.emit(0))
-	if submachine_button:
-		submachine_button.pressed.connect(func() -> void: select_weapon_requested.emit(1))
+
+	_weapon_buttons = [
+		{"btn": revolver_button, "index": 0, "name": "REVOLVER"},
+		{"btn": submachine_button, "index": 1, "name": "SUBMACHINE"},
+		{"btn": shotgun_button, "index": 2, "name": "SHOTGUN"},
+	]
+	for entry in _weapon_buttons:
+		var btn := entry["btn"] as BaseButton
+		var idx: int = entry["index"]
+		if btn:
+			btn.pressed.connect(func() -> void: select_weapon_requested.emit(idx))
+
 	if swap_button:
 		swap_button.pressed.connect(func() -> void: swap_weapon_requested.emit())
 	_queue_redraw()
@@ -45,10 +56,10 @@ func set_weapon_label(weapon_name: String) -> void:
 	var upper_name := weapon_name.to_upper()
 	var active_mod := Color(1.0, 1.0, 1.0, 1.0)
 	var inactive_mod := Color(0.55, 0.55, 0.55, 0.72)
-	if revolver_button:
-		revolver_button.modulate = active_mod if upper_name == "REVOLVER" else inactive_mod
-	if submachine_button:
-		submachine_button.modulate = active_mod if upper_name == "SUBMACHINE" else inactive_mod
+	for entry in _weapon_buttons:
+		var btn := entry["btn"] as BaseButton
+		if btn:
+			btn.modulate = active_mod if upper_name == entry["name"] else inactive_mod
 	if swap_button:
 		swap_button.text = "ARMA: %s" % upper_name
 
@@ -66,15 +77,12 @@ func _input(event: InputEvent) -> void:
 
 func _handle_screen_touch(ev: InputEventScreenTouch) -> void:
 	if ev.pressed:
-		if revolver_button and revolver_button.get_global_rect().has_point(ev.position):
-			select_weapon_requested.emit(0)
-			get_viewport().set_input_as_handled()
-			return
-
-		if submachine_button and submachine_button.get_global_rect().has_point(ev.position):
-			select_weapon_requested.emit(1)
-			get_viewport().set_input_as_handled()
-			return
+		for entry in _weapon_buttons:
+			var btn := entry["btn"] as BaseButton
+			if btn and btn.get_global_rect().has_point(ev.position):
+				select_weapon_requested.emit(int(entry["index"]))
+				get_viewport().set_input_as_handled()
+				return
 
 		if swap_button and swap_button.get_global_rect().has_point(ev.position):
 			swap_weapon_requested.emit()

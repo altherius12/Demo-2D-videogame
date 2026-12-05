@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://dmf6wqdxnh3k" path="res://Crosshair/Crosshair-sheet.png" id="9_crosshair"]
 [ext_resource type="Script" uid="uid://bdmfdauqtgewx" path="res://Scenes/scripts/mobile_controls.gd" id="10_mobile"]
 [ext_resource type="Script" path="res://Scenes/scripts/minimap.gd" id="11_minimap"]
+[ext_resource type="Texture2D" uid="uid://dai14c24rtqj5" path="res://Weapons/Shotgun_01.png" id="12_shotgun"]
+[ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="13_pause"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gymyn"]
 atlas = ExtResource("2_8erm5")
@@ -155,6 +157,12 @@ position = Vector2(11, 0)
 scale = Vector2(0.83999753, 0.71999997)
 texture = ExtResource("8_submachine")
 
+[node name="Shotgun" type="Sprite2D" parent="WeaponPivot"]
+visible = false
+position = Vector2(11, 0)
+scale = Vector2(0.83999753, 0.71999997)
+texture = ExtResource("12_shotgun")
+
 [node name="Muzzle" type="Marker2D" parent="WeaponPivot" unique_id=2079289473]
 position = Vector2(22, -2)
 
@@ -248,9 +256,9 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -310.0
+offset_left = -356.0
 offset_top = -345.0
-offset_right = -170.0
+offset_right = -246.0
 offset_bottom = -225.0
 grow_horizontal = 0
 grow_vertical = 0
@@ -266,9 +274,9 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -160.0
+offset_left = -240.0
 offset_top = -345.0
-offset_right = -20.0
+offset_right = -130.0
 offset_bottom = -225.0
 grow_horizontal = 0
 grow_vertical = 0
@@ -276,3 +284,23 @@ focus_mode = 0
 texture_normal = ExtResource("8_submachine")
 ignore_texture_size = true
 stretch_mode = 5
+
+[node name="Shotgun" type="TextureButton" parent="MobileControls"]
+texture_filter = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -124.0
+offset_top = -345.0
+offset_right = -14.0
+offset_bottom = -225.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+texture_normal = ExtResource("12_shotgun")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="PauseMenu" parent="." instance=ExtResource("13_pause")]

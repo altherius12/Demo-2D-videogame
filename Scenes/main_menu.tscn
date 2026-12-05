@@ -1,12 +1,12 @@
-[gd_scene load_steps=2 format=3 uid="uid://main_menu_scene"]
+[gd_scene format=3 uid="uid://d322cry6g2k13"]
 
-[ext_resource type="Script" path="res://Scenes/scripts/main_menu.gd" id="1_mainmenu"]
-[ext_resource type="Texture2D" path="res://UI/btn_play.png" id="2_play"]
-[ext_resource type="Texture2D" path="res://UI/btn_options.png" id="3_options"]
-[ext_resource type="Texture2D" path="res://UI/btn_credits.png" id="4_credits"]
-[ext_resource type="Texture2D" path="res://UI/btn_exit.png" id="5_exit"]
+[ext_resource type="Script" uid="uid://bhujpguw5t32y" path="res://Scenes/scripts/main_menu.gd" id="1_mainmenu"]
+[ext_resource type="Texture2D" uid="uid://gv7ktavo7pjp" path="res://UI/btn_play.png" id="2_play"]
+[ext_resource type="Texture2D" uid="uid://ce33rduf0ncb5" path="res://UI/btn_options.png" id="3_options"]
+[ext_resource type="Texture2D" uid="uid://bcfigfa7fhxso" path="res://UI/btn_credits.png" id="4_credits"]
+[ext_resource type="Texture2D" uid="uid://bktibkp7bwfp6" path="res://UI/btn_exit.png" id="5_exit"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=1812018009]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,80 +15,78 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_mainmenu")
 
-[node name="Bg" type="ColorRect" parent="."]
+[node name="Bg" type="ColorRect" parent="." unique_id=1276489065]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+color = Color(0.022678152, 0, 0.7996984, 1)
 
-[node name="VBox" type="VBoxContainer" parent="."]
+[node name="VBox" type="VBoxContainer" parent="." unique_id=646941592]
 layout_mode = 1
-anchors_preset = 0
 offset_left = 140.0
 offset_top = 80.0
 offset_right = 800.0
 offset_bottom = 600.0
-grow_horizontal = 1
-grow_vertical = 1
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="VBox"]
+[node name="Title" type="Label" parent="VBox" unique_id=1918685350]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "my demo"
-horizontal_alignment = 0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 72
+text = "Aletron"
+horizontal_alignment = 3
 
-[node name="Spacer" type="Control" parent="VBox"]
-layout_mode = 2
+[node name="Spacer" type="Control" parent="VBox" unique_id=751037103]
+visible = false
 custom_minimum_size = Vector2(0, 20)
-
-[node name="BtnPlay" type="TextureButton" parent="VBox"]
 layout_mode = 2
+
+[node name="BtnPlay" type="TextureButton" parent="VBox" unique_id=1351770136]
 custom_minimum_size = Vector2(260, 80)
+layout_mode = 2
 size_flags_horizontal = 0
-ignore_texture_size = true
-stretch_mode = 5
 texture_normal = ExtResource("2_play")
-
-[node name="BtnOptions" type="TextureButton" parent="VBox"]
-layout_mode = 2
-custom_minimum_size = Vector2(260, 80)
-size_flags_horizontal = 0
 ignore_texture_size = true
 stretch_mode = 5
+
+[node name="BtnOptions" type="TextureButton" parent="VBox" unique_id=1596052385]
+custom_minimum_size = Vector2(260, 80)
+layout_mode = 2
+size_flags_horizontal = 0
 texture_normal = ExtResource("3_options")
-
-[node name="BtnCredits" type="TextureButton" parent="VBox"]
-layout_mode = 2
-custom_minimum_size = Vector2(260, 80)
-size_flags_horizontal = 0
 ignore_texture_size = true
 stretch_mode = 5
+
+[node name="BtnCredits" type="TextureButton" parent="VBox" unique_id=1770143543]
+custom_minimum_size = Vector2(260, 80)
+layout_mode = 2
+size_flags_horizontal = 0
 texture_normal = ExtResource("4_credits")
-
-[node name="BtnExit" type="TextureButton" parent="VBox"]
-layout_mode = 2
-custom_minimum_size = Vector2(260, 80)
-size_flags_horizontal = 0
 ignore_texture_size = true
 stretch_mode = 5
-texture_normal = ExtResource("5_exit")
 
-[node name="Overlay" type="Control" parent="."]
+[node name="BtnExit" type="TextureButton" parent="VBox" unique_id=1074952038]
+custom_minimum_size = Vector2(260, 80)
+layout_mode = 2
+size_flags_horizontal = 0
+texture_normal = ExtResource("5_exit")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Overlay" type="Control" parent="." unique_id=1901631276]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-visible = false
 
-[node name="OverlayBg" type="ColorRect" parent="Overlay"]
+[node name="OverlayBg" type="ColorRect" parent="Overlay" unique_id=733496338]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -97,43 +95,54 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
-[node name="Box" type="VBoxContainer" parent="Overlay"]
+[node name="Box" type="VBoxContainer" parent="Overlay" unique_id=11389262]
 layout_mode = 1
-anchors_preset = 0
 offset_left = 140.0
-offset_top = 120.0
+offset_top = 90.0
 offset_right = 900.0
-offset_bottom = 580.0
-grow_horizontal = 1
-grow_vertical = 1
-theme_override_constants/separation = 36
+offset_bottom = 600.0
+theme_override_constants/separation = 24
 
-[node name="OvTitle" type="Label" parent="Overlay/Box"]
+[node name="OvTitle" type="Label" parent="Overlay/Box" unique_id=770391358]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
-text = ""
-horizontal_alignment = 0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 60
+text = "hjhj
+"
 
-[node name="OvBody" type="RichTextLabel" parent="Overlay/Box"]
+[node name="OvBody" type="RichTextLabel" parent="Overlay/Box" unique_id=1969703252]
 layout_mode = 2
-size_flags_vertical = 3
-bbcode_enabled = true
-text = ""
-theme_override_font_sizes/normal_font_size = 26
 theme_override_colors/default_color = Color(0.55, 0.55, 0.55, 1)
-scroll_active = false
+theme_override_font_sizes/normal_font_size = 26
+bbcode_enabled = true
 fit_content = true
+scroll_active = false
 
-[node name="BtnClose" type="Button" parent="Overlay/Box"]
+[node name="MusicRow" type="HBoxContainer" parent="Overlay/Box" unique_id=1019873071]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="MusicLabel" type="Label" parent="Overlay/Box/MusicRow" unique_id=1529090003]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "music"
+
+[node name="BtnMusicToggle" type="Button" parent="Overlay/Box/MusicRow" unique_id=999530057]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "ON  [pause]"
+
+[node name="BtnClose" type="Button" parent="Overlay/Box" unique_id=1833450293]
 layout_mode = 2
 size_flags_horizontal = 3
-alignment = 0
 text = "back"
 flat = true
+alignment = 0
 
-[node name="Flash" type="ColorRect" parent="."]
+[node name="Flash" type="ColorRect" parent="." unique_id=1376583868]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
