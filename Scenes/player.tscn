@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://di0eu6560ycsq" path="res://Weapons/Submachine_gun_01.png" id="8_submachine"]
 [ext_resource type="Texture2D" uid="uid://dmf6wqdxnh3k" path="res://Crosshair/Crosshair-sheet.png" id="9_crosshair"]
 [ext_resource type="Script" uid="uid://bdmfdauqtgewx" path="res://Scenes/scripts/mobile_controls.gd" id="10_mobile"]
-[ext_resource type="Script" path="res://Scenes/scripts/minimap.gd" id="11_minimap"]
+[ext_resource type="Script" uid="uid://c0bjvidevy34g" path="res://Scenes/scripts/minimap.gd" id="11_minimap"]
 [ext_resource type="Texture2D" uid="uid://dai14c24rtqj5" path="res://Weapons/Shotgun_01.png" id="12_shotgun"]
 [ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="13_pause"]
 
@@ -157,7 +157,7 @@ position = Vector2(11, 0)
 scale = Vector2(0.83999753, 0.71999997)
 texture = ExtResource("8_submachine")
 
-[node name="Shotgun" type="Sprite2D" parent="WeaponPivot"]
+[node name="Shotgun" type="Sprite2D" parent="WeaponPivot" unique_id=392267397]
 visible = false
 position = Vector2(11, 0)
 scale = Vector2(0.83999753, 0.71999997)
@@ -198,8 +198,8 @@ text = "100 / 100"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Minimap" type="Control" parent="HUD"]
-layout_mode = 1
+[node name="Minimap" type="Control" parent="HUD" unique_id=319384214]
+layout_mode = 3
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -285,7 +285,7 @@ texture_normal = ExtResource("8_submachine")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="Shotgun" type="TextureButton" parent="MobileControls"]
+[node name="Shotgun" type="TextureButton" parent="MobileControls" unique_id=725710770]
 texture_filter = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -303,4 +303,4 @@ texture_normal = ExtResource("12_shotgun")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="PauseMenu" parent="." instance=ExtResource("13_pause")]
+[node name="PauseMenu" parent="." unique_id=1549105231 instance=ExtResource("13_pause")]
