@@ -5,6 +5,113 @@
 [ext_resource type="Texture2D" uid="uid://ce33rduf0ncb5" path="res://UI/btn_options.png" id="3_options"]
 [ext_resource type="Texture2D" uid="uid://bcfigfa7fhxso" path="res://UI/btn_credits.png" id="4_credits"]
 [ext_resource type="Texture2D" uid="uid://bktibkp7bwfp6" path="res://UI/btn_exit.png" id="5_exit"]
+[ext_resource type="Texture2D" uid="uid://c3e2r2esnt8gj" path="res://UI/title_plate_anim.png" id="6_titleplate"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp00"]
+atlas = ExtResource("6_titleplate")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp01"]
+atlas = ExtResource("6_titleplate")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp02"]
+atlas = ExtResource("6_titleplate")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp03"]
+atlas = ExtResource("6_titleplate")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp04"]
+atlas = ExtResource("6_titleplate")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp05"]
+atlas = ExtResource("6_titleplate")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp06"]
+atlas = ExtResource("6_titleplate")
+region = Rect2(192, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp07"]
+atlas = ExtResource("6_titleplate")
+region = Rect2(224, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp08"]
+atlas = ExtResource("6_titleplate")
+region = Rect2(256, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp09"]
+atlas = ExtResource("6_titleplate")
+region = Rect2(288, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp10"]
+atlas = ExtResource("6_titleplate")
+region = Rect2(320, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp11"]
+atlas = ExtResource("6_titleplate")
+region = Rect2(352, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp12"]
+atlas = ExtResource("6_titleplate")
+region = Rect2(384, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp13"]
+atlas = ExtResource("6_titleplate")
+region = Rect2(416, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_titleplate"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp00")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp01")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp02")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp03")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp04")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp05")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp06")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp07")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp08")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp09")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp10")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp12")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp13")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 10.0
+}]
 
 [node name="MainMenu" type="Control" unique_id=1812018009]
 layout_mode = 3
@@ -15,7 +122,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_mainmenu")
 
-[node name="Bg" type="ColorRect" parent="." unique_id=1276489065]
+[node name="Background" type="ColorRect" parent="." unique_id=1276489065]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -24,7 +131,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.022678152, 0, 0.7996984, 1)
 
-[node name="VBox" type="VBoxContainer" parent="." unique_id=646941592]
+[node name="Menu" type="VBoxContainer" parent="." unique_id=646941592]
 layout_mode = 1
 offset_left = 140.0
 offset_top = 80.0
@@ -32,20 +139,41 @@ offset_right = 800.0
 offset_bottom = 600.0
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="VBox" unique_id=1918685350]
+[node name="TitleBox" type="Control" parent="Menu"]
+custom_minimum_size = Vector2(260, 108)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 72
-text = "Aletron"
-horizontal_alignment = 3
+size_flags_horizontal = 0
+mouse_filter = 2
 
-[node name="Spacer" type="Control" parent="VBox" unique_id=751037103]
+[node name="PlateAnim" type="AnimatedSprite2D" parent="Menu/TitleBox"]
+texture_filter = 1
+position = Vector2(130, 54)
+scale = Vector2(9.6, 7.6)
+sprite_frames = SubResource("SpriteFrames_titleplate")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="Aletron" type="Label" parent="Menu/TitleBox" unique_id=1918685350]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 46
+text = "Aletron"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="Menu" unique_id=751037103]
 visible = false
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 
-[node name="BtnPlay" type="TextureButton" parent="VBox" unique_id=1351770136]
+[node name="BtnPlay" type="TextureButton" parent="Menu" unique_id=1351770136]
 custom_minimum_size = Vector2(260, 80)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -53,7 +181,7 @@ texture_normal = ExtResource("2_play")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="BtnOptions" type="TextureButton" parent="VBox" unique_id=1596052385]
+[node name="BtnOptions" type="TextureButton" parent="Menu" unique_id=1596052385]
 custom_minimum_size = Vector2(260, 80)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -61,7 +189,7 @@ texture_normal = ExtResource("3_options")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="BtnCredits" type="TextureButton" parent="VBox" unique_id=1770143543]
+[node name="BtnCredits" type="TextureButton" parent="Menu" unique_id=1770143543]
 custom_minimum_size = Vector2(260, 80)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -69,7 +197,7 @@ texture_normal = ExtResource("4_credits")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="BtnExit" type="TextureButton" parent="VBox" unique_id=1074952038]
+[node name="BtnExit" type="TextureButton" parent="Menu" unique_id=1074952038]
 custom_minimum_size = Vector2(260, 80)
 layout_mode = 2
 size_flags_horizontal = 0

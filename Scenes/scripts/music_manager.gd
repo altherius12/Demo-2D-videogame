@@ -42,8 +42,9 @@ func play_track(stream_path: String, volume_db: float = -6.0) -> void:
 	_current_path = stream_path
 	_player.stream = stream
 	_player.volume_db = volume_db
-	_player.play()
 	_player.stream_paused = is_paused
+	if not is_paused:
+		_player.play()
 
 func set_music_paused(paused: bool) -> void:
 	is_paused = paused
@@ -57,11 +58,24 @@ func toggle_music_paused() -> bool:
 	set_music_paused(not is_paused)
 	return is_paused
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
+		stop_music()
+
+func _exit_tree() -> void:
+	stop_music()
+	if _player:
+		if _player.get_parent() == self:
+			remove_child(_player)
+		_player.free()
+		_player = null
+
 func stop_music() -> void:
 	_current_path = ""
 	if _player:
 		_player.stream_paused = false
 		_player.stop()
+		_player.stream = null
 
 func _save_settings() -> void:
 	var cfg := ConfigFile.new()

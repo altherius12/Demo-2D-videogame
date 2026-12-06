@@ -19,6 +19,7 @@ var _trail: Line2D
 var _trail_points: PackedVector2Array = PackedVector2Array()
 var _glow_sprite: Sprite2D
 var _trail_particles: CPUParticles2D
+var _has_hit: bool = false
 
 static var _cached_glow_tex: Texture2D
 static var _cached_add_mat: CanvasItemMaterial
@@ -50,15 +51,22 @@ func _physics_process(delta: float) -> void:
 		_update_trail()
 
 func _expire_bullet() -> void:
+	if _has_hit or is_queued_for_deletion():
+		return
+	_has_hit = true
 	_detach_trail()
 	queue_free()
 
 func _on_body_entered(body: Node) -> void:
+	if _has_hit or is_queued_for_deletion():
+		return
 	# Evitar que colisione con quien disparó el proyectil
 	if ignore_group == &"player" and body.name == "player":
 		return
 	if ignore_group != &"" and body.is_in_group(ignore_group):
 		return
+	_has_hit = true
+	set_deferred("monitoring", false)
 	if body.has_method("take_damage"):
 		body.take_damage(damage)
 	if enable_vfx:

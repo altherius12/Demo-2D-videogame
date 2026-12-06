@@ -3,12 +3,19 @@ extends Node2D
 @export var banner_hold_time: float = 1.6
 @export var total_enemies: int      = 12
 
-@onready var banner_label:    Label     = get_node_or_null("LevelHUD/BannerLabel")     as Label
+@onready var banner_label:    Label     = _resolve_banner_label()
 @onready var transition_rect: ColorRect = get_node_or_null("LevelHUD/TransitionFlash") as ColorRect
 
 var _kills: int         = 0
 var _portal: Node2D     = null
 var _portal_shown: bool = false
+
+func _resolve_banner_label() -> Label:
+	for path in ["LevelHUD/BannerLabel", "LevelHUD/Level_02"]:
+		var lbl := get_node_or_null(path) as Label
+		if lbl:
+			return lbl
+	return null
 
 func _ready() -> void:
 	# Flash de entrada

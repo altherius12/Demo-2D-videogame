@@ -65,6 +65,7 @@ const WEAPON_CONFIGS := [
 
 const REVOLVER_SFX: AudioStream = preload("res://SFX/revolver_shot.wav")
 const SUBMACHINE_SFX: AudioStream = preload("res://SFX/submachine_shot.wav")
+const SHOTGUN_SFX: AudioStream = preload("res://SFX/shotgun_shot.wav")
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var health_fill: ColorRect = get_node_or_null("HUD/HealthBarBg/HealthBarFill") as ColorRect
@@ -85,6 +86,7 @@ var _current_weapon_index: int = 1
 var _muzzle_offset: Vector2 = Vector2(22.0, -2.0)
 var _revolver_sfx_player: AudioStreamPlayer = null
 var _submachine_sfx_player: AudioStreamPlayer = null
+var _shotgun_sfx_player: AudioStreamPlayer = null
 var _health: int = 100
 var _invulnerability_timer: float = 0.0
 var _health_bar_width: float = 194.0
@@ -126,6 +128,10 @@ func _ready() -> void:
 		_play_animation(_current_facing_animation, false)
 
 func _exit_tree() -> void:
+	for sfx_player in [_revolver_sfx_player, _submachine_sfx_player, _shotgun_sfx_player]:
+		if sfx_player:
+			sfx_player.stop()
+			sfx_player.stream = null
 	if DisplayServer.get_name() != "headless":
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
@@ -382,6 +388,8 @@ func _shoot() -> void:
 		_play_revolver_sfx()
 	elif _current_weapon_index == 1:
 		_play_submachine_sfx()
+	elif _current_weapon_index == 2:
+		_play_shotgun_sfx()
 
 	# Efecto de retroceso (recoil) en el arma y pulso en el crosshair al disparar
 	if weapon_sprite:
@@ -392,22 +400,27 @@ func _shoot() -> void:
 var _muzzle_flash_tex: Texture2D
 var _muzzle_add_mat: CanvasItemMaterial
 
+func _ensure_sfx_player(sfx_player: AudioStreamPlayer, stream: AudioStream, volume_db: float) -> AudioStreamPlayer:
+	if not sfx_player:
+		sfx_player = AudioStreamPlayer.new()
+		sfx_player.stream = stream
+		sfx_player.volume_db = volume_db
+		add_child(sfx_player)
+	return sfx_player
+
 func _play_revolver_sfx() -> void:
-	if not _revolver_sfx_player:
-		_revolver_sfx_player = AudioStreamPlayer.new()
-		_revolver_sfx_player.stream = REVOLVER_SFX
-		_revolver_sfx_player.volume_db = -4.0
-		add_child(_revolver_sfx_player)
+	_revolver_sfx_player = _ensure_sfx_player(_revolver_sfx_player, REVOLVER_SFX, -4.0)
 	_revolver_sfx_player.play()
 
 func _play_submachine_sfx() -> void:
-	if not _submachine_sfx_player:
-		_submachine_sfx_player = AudioStreamPlayer.new()
-		_submachine_sfx_player.stream = SUBMACHINE_SFX
-		_submachine_sfx_player.volume_db = -7.0
-		add_child(_submachine_sfx_player)
+	_submachine_sfx_player = _ensure_sfx_player(_submachine_sfx_player, SUBMACHINE_SFX, -7.0)
 	_submachine_sfx_player.pitch_scale = randf_range(0.96, 1.04)
 	_submachine_sfx_player.play()
+
+func _play_shotgun_sfx() -> void:
+	_shotgun_sfx_player = _ensure_sfx_player(_shotgun_sfx_player, SHOTGUN_SFX, -3.5)
+	_shotgun_sfx_player.pitch_scale = randf_range(0.97, 1.03)
+	_shotgun_sfx_player.play()
 
 func _spawn_muzzle_flash(parent_scene: Node, pos: Vector2, rot: float) -> void:
 	if _muzzle_add_mat == null:

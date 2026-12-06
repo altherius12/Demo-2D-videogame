@@ -7,10 +7,10 @@ const C_WHITE  := Color(0.967, 0.0, 0.449, 1.0)
 const C_DIM    := Color(0.599, 0.0, 0.511, 1.0)
 const C_ACCENT := Color(1.0, 1.0, 1.0, 1.0)
 
-@onready var _btn_play    : TextureButton = $VBox/BtnPlay
-@onready var _btn_options : TextureButton = $VBox/BtnOptions
-@onready var _btn_credits : TextureButton = $VBox/BtnCredits
-@onready var _btn_exit    : TextureButton = $VBox/BtnExit
+@onready var _btn_play    : TextureButton = _find_menu_button("BtnPlay")
+@onready var _btn_options : TextureButton = _find_menu_button("BtnOptions")
+@onready var _btn_credits : TextureButton = _find_menu_button("BtnCredits")
+@onready var _btn_exit    : TextureButton = _find_menu_button("BtnExit")
 @onready var _overlay     : Control       = $Overlay
 @onready var _ov_title    : Label         = $Overlay/Box/OvTitle
 @onready var _ov_body     : RichTextLabel = $Overlay/Box/OvBody
@@ -21,6 +21,13 @@ const C_ACCENT := Color(1.0, 1.0, 1.0, 1.0)
 
 var _buttons : Array[BaseButton] = []
 var _last_menu_btn : BaseButton = null
+
+func _find_menu_button(btn_name: String) -> TextureButton:
+	for path in ["Menu/" + btn_name, "VBox/" + btn_name]:
+		var found := get_node_or_null(path) as TextureButton
+		if found:
+			return found
+	return find_child(btn_name, true, false) as TextureButton
 
 func _ready() -> void:
 	_overlay.visible     = false
@@ -166,6 +173,7 @@ func _refresh_music_button() -> void:
 
 func _on_exit() -> void:
 	_lock()
+	MusicManager.stop_music()
 	_do_fade(func(): get_tree().quit())
 
 # ── Overlay ───────────────────────────────────────────────────────────────────

@@ -113,7 +113,7 @@ size = Vector2(64, 32)
 [sub_resource type="RectangleShape2D" id="CoverShape_08"]
 size = Vector2(32, 64)
 
-[node name="Level03" type="Node2D" unique_id=381971608]
+[node name="Level_03" type="Node2D" unique_id=381971608]
 script = ExtResource("1_lvl3")
 
 [node name="Background" type="CanvasLayer" parent="." unique_id=1388262289]
