@@ -221,54 +221,66 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+color = Color(0.02, 0.02, 0.05, 0.8)
 
-[node name="Box" type="VBoxContainer" parent="Overlay" unique_id=11389262]
+[node name="Center" type="CenterContainer" parent="Overlay" unique_id=11389262]
 layout_mode = 1
-offset_left = 140.0
-offset_top = 90.0
-offset_right = 900.0
-offset_bottom = 600.0
-theme_override_constants/separation = 24
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="OvTitle" type="Label" parent="Overlay/Box" unique_id=770391358]
-visible = false
+[node name="Panel" type="PanelContainer" parent="Overlay/Center" unique_id=770391358]
+texture_filter = 1
+custom_minimum_size = Vector2(540, 0)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 60
-text = "hjhj
-"
 
-[node name="OvBody" type="RichTextLabel" parent="Overlay/Box" unique_id=1969703252]
+[node name="Margin" type="MarginContainer" parent="Overlay/Center/Panel" unique_id=1019873071]
 layout_mode = 2
-theme_override_colors/default_color = Color(0.55, 0.55, 0.55, 1)
-theme_override_font_sizes/normal_font_size = 26
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 24
+
+[node name="Box" type="VBoxContainer" parent="Overlay/Center/Panel/Margin" unique_id=1529090003]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="OvBanner" type="TextureRect" parent="Overlay/Center/Panel/Margin/Box" unique_id=1529090004]
+texture_filter = 1
+custom_minimum_size = Vector2(260, 82)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("3_options")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="OvBody" type="RichTextLabel" parent="Overlay/Center/Panel/Margin/Box" unique_id=1969703252]
+layout_mode = 2
+theme_override_colors/default_color = Color(0.88, 0.92, 0.98, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 20
 bbcode_enabled = true
 fit_content = true
 scroll_active = false
 
-[node name="MusicRow" type="HBoxContainer" parent="Overlay/Box" unique_id=1019873071]
+[node name="BtnMusicToggle" type="Button" parent="Overlay/Center/Panel/Margin/Box" unique_id=999530057]
+texture_filter = 1
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_font_sizes/font_size = 18
+text = "MUSIC: PLAYING"
 
-[node name="MusicLabel" type="Label" parent="Overlay/Box/MusicRow" unique_id=1529090003]
+[node name="BtnClose" type="Button" parent="Overlay/Center/Panel/Margin/Box" unique_id=1833450293]
+texture_filter = 1
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 28
-text = "music"
-
-[node name="BtnMusicToggle" type="Button" parent="Overlay/Box/MusicRow" unique_id=999530057]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "ON  [pause]"
-
-[node name="BtnClose" type="Button" parent="Overlay/Box" unique_id=1833450293]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "back"
-flat = true
-alignment = 0
+theme_override_font_sizes/font_size = 18
+text = "BACK"
 
 [node name="Flash" type="ColorRect" parent="." unique_id=1376583868]
 layout_mode = 1

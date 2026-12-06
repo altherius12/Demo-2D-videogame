@@ -2,7 +2,12 @@ extends Control
 
 const MAIN_MENU_SCENE := "res://Scenes/main_menu.tscn"
 const CARD_SIZE := Vector2(180, 240)
-const CARD_FRAME_TEX := preload("res://UI/card_frame_cyan.png")
+const CARD_FRAME_TEXTURES: Array[Texture2D] = [
+	preload("res://UI/card_frame_green.png"),
+	preload("res://UI/card_frame_red.png"),
+	preload("res://UI/card_frame_purple.png"),
+	preload("res://UI/card_frame_orange.png"),
+]
 
 @onready var _cards_row: HBoxContainer = $Center/CardsRow
 @onready var _btn_back: TextureButton = $BtnBack
@@ -89,7 +94,7 @@ func _build_cards() -> void:
 		var frame := NinePatchRect.new()
 		frame.set_anchors_preset(Control.PRESET_FULL_RECT)
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		frame.texture = CARD_FRAME_TEX
+		frame.texture = CARD_FRAME_TEXTURES[i % CARD_FRAME_TEXTURES.size()]
 		frame.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		frame.draw_center = false
 		frame.patch_margin_left = 44

@@ -2,22 +2,29 @@ extends Control
 
 const GAME_SCENE := "res://Scenes/level_select.tscn"
 
-# Blanco puro para texto normal, gris para inactivo
-const C_WHITE  := Color(0.967, 0.0, 0.449, 1.0)
-const C_DIM    := Color(0.599, 0.0, 0.511, 1.0)
-const C_ACCENT := Color(1.0, 1.0, 1.0, 1.0)
+const C_DIM           := Color(0.88, 0.92, 0.98, 1.0)
+const C_HOVER         := Color(1.0, 0.9, 0.45, 1.0)
+const C_CYAN          := Color(0.1, 0.96, 1.0, 1.0)
+const C_PAUSED_ACCENT := Color(1.0, 0.35, 0.45, 1.0)
 
-@onready var _btn_play    : TextureButton = _find_menu_button("BtnPlay")
-@onready var _btn_options : TextureButton = _find_menu_button("BtnOptions")
-@onready var _btn_credits : TextureButton = _find_menu_button("BtnCredits")
-@onready var _btn_exit    : TextureButton = _find_menu_button("BtnExit")
-@onready var _overlay     : Control       = $Overlay
-@onready var _ov_title    : Label         = $Overlay/Box/OvTitle
-@onready var _ov_body     : RichTextLabel = $Overlay/Box/OvBody
-@onready var _music_row   : Control       = $Overlay/Box/MusicRow
-@onready var _btn_music   : Button        = $Overlay/Box/MusicRow/BtnMusicToggle
-@onready var _btn_close   : Button        = $Overlay/Box/BtnClose
-@onready var _flash       : ColorRect     = $Flash
+const TEX_BANNER_OPTIONS := preload("res://UI/btn_options.png")
+const TEX_BANNER_CREDITS := preload("res://UI/btn_credits.png")
+const TEX_PANEL_CYAN     := preload("res://UI/panel_frame_cyan.png")
+const TEX_FRAME_CYAN     := preload("res://UI/btn_frame_cyan_sm.png")
+const TEX_FRAME_PURPLE   := preload("res://UI/btn_frame_purple_sm.png")
+const TEX_FRAME_ORANGE   := preload("res://UI/btn_frame_orange_sm.png")
+
+@onready var _btn_play    : TextureButton  = _find_menu_button("BtnPlay")
+@onready var _btn_options : TextureButton  = _find_menu_button("BtnOptions")
+@onready var _btn_credits : TextureButton  = _find_menu_button("BtnCredits")
+@onready var _btn_exit    : TextureButton  = _find_menu_button("BtnExit")
+@onready var _overlay     : Control        = $Overlay
+@onready var _ov_panel    : PanelContainer = $Overlay/Center/Panel
+@onready var _ov_banner   : TextureRect    = $Overlay/Center/Panel/Margin/Box/OvBanner
+@onready var _ov_body     : RichTextLabel  = $Overlay/Center/Panel/Margin/Box/OvBody
+@onready var _btn_music   : Button         = $Overlay/Center/Panel/Margin/Box/BtnMusicToggle
+@onready var _btn_close   : Button         = $Overlay/Center/Panel/Margin/Box/BtnClose
+@onready var _flash       : ColorRect      = $Flash
 
 var _buttons : Array[BaseButton] = []
 var _last_menu_btn : BaseButton = null
@@ -54,17 +61,16 @@ func _ready() -> void:
 	_btn_credits.pressed.connect(_on_credits)
 	_btn_exit.pressed.connect(_on_exit)
 	_btn_close.pressed.connect(_close_overlay)
+	_setup_overlay_panel_style()
 	if _btn_music:
-		_btn_music.focus_mode = Control.FOCUS_ALL
-		_btn_music.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-		_btn_music.add_theme_color_override("font_focus_color", Color.WHITE)
+		_style_overlay_btn(_btn_music, TEX_FRAME_PURPLE, TEX_FRAME_ORANGE)
 		_btn_music.pressed.connect(_on_toggle_music)
 		_btn_music.mouse_entered.connect(func() -> void:
 			if not _btn_music.has_focus():
 				_btn_music.grab_focus()
 		)
 		_refresh_music_button()
-	_style_btn(_btn_close)
+	_style_overlay_btn(_btn_close, TEX_FRAME_CYAN, TEX_FRAME_ORANGE)
 	_btn_close.mouse_entered.connect(func() -> void:
 		if not _btn_close.has_focus():
 			_btn_close.grab_focus()
@@ -105,7 +111,7 @@ func _on_btn_mouse_exited(btn: BaseButton) -> void:
 
 func _focus_active_panel() -> void:
 	if _overlay.visible:
-		if _music_row and _music_row.visible and _btn_music:
+		if _btn_music and _btn_music.visible:
 			_btn_music.grab_focus()
 		else:
 			_btn_close.grab_focus()
@@ -132,29 +138,34 @@ func _on_play() -> void:
 
 func _on_options() -> void:
 	_last_menu_btn = _btn_options
-	_ov_title.text = "options"
+	if _ov_banner:
+		_ov_banner.texture = TEX_BANNER_OPTIONS
 	_ov_body.text = (
-		"[b]move[/b]            wasd  /  left stick\n"
-		+ "[b]aim[/b]             mouse  /  right stick\n"
-		+ "[b]shoot[/b]           click  /  space  /  r1 (rb)  /  rt\n"
-		+ "[b]weapons[/b]         1 2 3  /  y  /  l1 (lb)\n"
-		+ "[b]pause[/b]           esc  /  start (menu)"
+		"[table=2]"
+		+ "[cell][color=#19f5ff][b]MOVE[/b][/color]      [/cell][cell]WASD / LEFT STICK[/cell]"
+		+ "[cell][color=#19f5ff][b]AIM[/b][/color]      [/cell][cell]MOUSE / RIGHT STICK[/cell]"
+		+ "[cell][color=#19f5ff][b]SHOOT[/b][/color]      [/cell][cell]CLICK / SPACE / R1 / RT[/cell]"
+		+ "[cell][color=#19f5ff][b]WEAPONS[/b][/color]      [/cell][cell]1 2 3 / Y / L1[/cell]"
+		+ "[cell][color=#19f5ff][b]PAUSE[/b][/color]      [/cell][cell]ESC / START[/cell]"
+		+ "[/table]"
 	)
-	if _music_row:
-		_music_row.visible = true
+	if _btn_music:
+		_btn_music.visible = true
 	_refresh_music_button()
 	_show_overlay()
 
 func _on_credits() -> void:
 	_last_menu_btn = _btn_credits
-	_ov_title.text = "credits"
+	if _ov_banner:
+		_ov_banner.texture = TEX_BANNER_CREDITS
 	_ov_body.text = (
-		"design & code    dabs\n\n"
-		+ "engine           godot 4.6\n\n"
-		+ "thanks for playing."
+		"[table=2]"
+		+ "[cell][color=#19f5ff][b]DESIGN & CODE[/b][/color]    [/cell][cell]DABS[/cell]"
+		+ "[cell][color=#19f5ff][b]ENGINE[/b][/color]    [/cell][cell]GODOT 4.6[/cell]"
+		+ "[/table]\n\n[color=#ffe673]THANKS FOR PLAYING![/color]"
 	)
-	if _music_row:
-		_music_row.visible = false
+	if _btn_music:
+		_btn_music.visible = false
 	_show_overlay()
 
 func _on_toggle_music() -> void:
@@ -165,10 +176,11 @@ func _refresh_music_button() -> void:
 	if not _btn_music:
 		return
 	var paused: bool = MusicManager.is_paused
-	_btn_music.text = "PAUSED  [resume]" if paused else "PLAYING  [pause]"
-	var accent := Color(1.0, 0.35, 0.45, 1.0) if paused else Color(0.1, 0.96, 1.0, 1.0)
+	_btn_music.text = "MUSIC: PAUSED" if paused else "MUSIC: PLAYING"
+	var accent := C_PAUSED_ACCENT if paused else C_CYAN
 	_btn_music.add_theme_color_override("font_color", accent)
 	_btn_music.add_theme_color_override("font_hover_color", Color.WHITE)
+	_btn_music.add_theme_color_override("font_focus_color", Color.WHITE)
 	_btn_music.add_theme_color_override("font_pressed_color", accent)
 
 func _on_exit() -> void:
@@ -184,7 +196,7 @@ func _show_overlay() -> void:
 	_overlay.visible    = true
 	var t := create_tween()
 	t.tween_property(_overlay, "modulate:a", 1.0, 0.18)
-	if _music_row and _music_row.visible and _btn_music:
+	if _btn_music and _btn_music.visible:
 		_btn_music.grab_focus()
 	else:
 		_btn_close.grab_focus()
@@ -213,23 +225,60 @@ func _lock() -> void:
 	for btn in _buttons:
 		btn.disabled = true
 
-# ── Estilo minimalista de botones: sin fondo, sin borde, texto a la izquierda ─
-func _style_btn(btn: Button) -> void:
-	var empty := StyleBoxEmpty.new()
-	btn.add_theme_stylebox_override("normal",   empty)
-	btn.add_theme_stylebox_override("hover",    empty)
-	btn.add_theme_stylebox_override("pressed",  empty)
-	btn.add_theme_stylebox_override("focus",    empty)
-	btn.add_theme_stylebox_override("disabled", empty)
+# ── Estilo con marcos del Atlas (igual que el menú de pausa) ─────────────────
+func _setup_overlay_panel_style() -> void:
+	if not _ov_panel:
+		return
+	var box := StyleBoxTexture.new()
+	box.texture = TEX_PANEL_CYAN
+	box.modulate_color = Color(0.85, 0.92, 1.0, 0.96)
+	box.texture_margin_left = 36.0
+	box.texture_margin_top = 24.0
+	box.texture_margin_right = 36.0
+	box.texture_margin_bottom = 24.0
+	box.content_margin_left = 18.0
+	box.content_margin_right = 18.0
+	box.content_margin_top = 14.0
+	box.content_margin_bottom = 14.0
+	_ov_panel.add_theme_stylebox_override("panel", box)
 
-	btn.add_theme_color_override("font_color",          C_DIM)
-	btn.add_theme_color_override("font_hover_color",    C_WHITE)
-	btn.add_theme_color_override("font_focus_color",    C_WHITE)
-	btn.add_theme_color_override("font_pressed_color",  C_WHITE)
-	btn.add_theme_color_override("font_disabled_color", Color(0.2, 0.2, 0.2, 1))
-	btn.add_theme_font_size_override("font_size", 44)
+func _make_btn_style(tex: Texture2D, mod_col: Color = Color.WHITE) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = tex
+	style.modulate_color = mod_col
+	style.texture_margin_left = 18.0
+	style.texture_margin_top = 11.0
+	style.texture_margin_right = 18.0
+	style.texture_margin_bottom = 11.0
+	style.content_margin_left = 18.0
+	style.content_margin_right = 18.0
+	style.content_margin_top = 8.0
+	style.content_margin_bottom = 8.0
+	return style
 
-	# Forzar alineación izquierda y quitar expansión horizontal automática
-	btn.alignment         = HORIZONTAL_ALIGNMENT_LEFT
-	btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	btn.modulate = C_DIM
+func _style_overlay_btn(btn: Button, normal_tex: Texture2D, active_tex: Texture2D) -> void:
+	btn.focus_mode = Control.FOCUS_ALL
+	var normal := _make_btn_style(normal_tex, Color(0.75, 0.8, 0.92, 0.9))
+	var active := _make_btn_style(active_tex, Color.WHITE)
+
+	btn.add_theme_stylebox_override("normal", normal)
+	btn.add_theme_stylebox_override("hover", active)
+	btn.add_theme_stylebox_override("focus", active)
+	btn.add_theme_stylebox_override("pressed", active)
+	btn.add_theme_color_override("font_color", C_DIM)
+	btn.add_theme_color_override("font_hover_color", Color.WHITE)
+	btn.add_theme_color_override("font_focus_color", Color.WHITE)
+	btn.add_theme_color_override("font_pressed_color", C_HOVER)
+	btn.add_theme_color_override("font_outline_color", Color.BLACK)
+	btn.add_theme_constant_override("outline_size", 5)
+
+	btn.focus_entered.connect(func() -> void:
+		btn.pivot_offset = btn.size * 0.5
+		var t := btn.create_tween()
+		t.tween_property(btn, "scale", Vector2(1.04, 1.04), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	)
+	btn.focus_exited.connect(func() -> void:
+		btn.pivot_offset = btn.size * 0.5
+		var t := btn.create_tween()
+		t.tween_property(btn, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	)

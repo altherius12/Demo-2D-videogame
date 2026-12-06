@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://61ss2yo2pgxc"]
 
 [ext_resource type="Script" uid="uid://cqa4bsuy21hq7" path="res://Scenes/scripts/pause_menu.gd" id="1_pause"]
+[ext_resource type="Texture2D" path="res://UI/banner_pause.png" id="2_pause_banner"]
 
 [node name="PauseMenu" type="CanvasLayer" unique_id=1607354876]
 process_mode = 3
@@ -8,13 +9,14 @@ layer = 100
 script = ExtResource("1_pause")
 
 [node name="HudPauseBtn" type="Button" parent="." unique_id=1497365594]
+texture_filter = 1
 offset_left = 226.0
-offset_top = 16.0
-offset_right = 262.0
-offset_bottom = 40.0
+offset_top = 12.0
+offset_right = 266.0
+offset_bottom = 44.0
 focus_mode = 0
-theme_override_colors/font_color = Color(0.85, 0.9, 1, 0.9)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
 text = "||"
 
 [node name="Overlay" type="Control" parent="." unique_id=2010781193]
@@ -44,47 +46,59 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Overlay/Center" unique_id=1952072086]
-custom_minimum_size = Vector2(360, 0)
+texture_filter = 1
+custom_minimum_size = Vector2(430, 0)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Overlay/Center/Panel" unique_id=1654665657]
 layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 24
 
 [node name="VBox" type="VBoxContainer" parent="Overlay/Center/Panel/Margin" unique_id=410497791]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="Overlay/Center/Panel/Margin/VBox" unique_id=1668951879]
+[node name="Title" type="TextureRect" parent="Overlay/Center/Panel/Margin/VBox" unique_id=1668951879]
+texture_filter = 1
+custom_minimum_size = Vector2(260, 82)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.1, 0.96, 1, 1)
-theme_override_font_sizes/font_size = 36
-text = "PAUSED"
-horizontal_alignment = 1
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("2_pause_banner")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Spacer" type="Control" parent="Overlay/Center/Panel/Margin/VBox" unique_id=685528519]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 
 [node name="BtnResume" type="Button" parent="Overlay/Center/Panel/Margin/VBox" unique_id=2052931155]
+texture_filter = 1
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "RESUME"
 
 [node name="BtnRestart" type="Button" parent="Overlay/Center/Panel/Margin/VBox" unique_id=205688955]
+texture_filter = 1
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "RESTART LEVEL"
 
 [node name="BtnMusic" type="Button" parent="Overlay/Center/Panel/Margin/VBox" unique_id=1399716679]
+texture_filter = 1
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "MUSIC: PLAYING"
 
 [node name="SensitivityBox" type="PanelContainer" parent="Overlay/Center/Panel/Margin/VBox" unique_id=970873066]
+texture_filter = 1
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 
 [node name="HBox" type="HBoxContainer" parent="Overlay/Center/Panel/Margin/VBox/SensitivityBox" unique_id=988607831]
@@ -116,18 +130,15 @@ text = "1.0x"
 horizontal_alignment = 2
 
 [node name="BtnLevels" type="Button" parent="Overlay/Center/Panel/Margin/VBox" unique_id=365567671]
+texture_filter = 1
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "LEVEL SELECT"
 
 [node name="BtnMainMenu" type="Button" parent="Overlay/Center/Panel/Margin/VBox" unique_id=1893927947]
+texture_filter = 1
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "MAIN MENU"
-
-[node name="Hint" type="Label" parent="Overlay/Center/Panel/Margin/VBox" unique_id=2008511950]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.58, 0.68, 1)
-theme_override_font_sizes/font_size = 13
-text = "ESC / START: resume  ·  A: select  ·  B: back"
-horizontal_alignment = 1

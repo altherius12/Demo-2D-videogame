@@ -6,10 +6,16 @@ const MAIN_MENU_SCENE := "res://Scenes/main_menu.tscn"
 const LEVEL_SELECT_SCENE := "res://Scenes/level_select.tscn"
 const CONTROLS_SETTINGS_PATH := "user://controls_settings.cfg"
 
-const C_DIM := Color(0.68, 0.72, 0.82, 1.0)
-const C_HOVER := Color(0.967, 0.0, 0.449, 1.0)
+const C_DIM := Color(0.88, 0.92, 0.98, 1.0)
+const C_HOVER := Color(1.0, 0.9, 0.45, 1.0)
 const C_CYAN := Color(0.1, 0.96, 1.0, 1.0)
 const C_PAUSED_ACCENT := Color(1.0, 0.35, 0.45, 1.0)
+
+const TEX_PANEL_CYAN := preload("res://UI/panel_frame_cyan.png")
+const TEX_FRAME_CYAN := preload("res://UI/btn_frame_cyan_sm.png")
+const TEX_FRAME_PURPLE := preload("res://UI/btn_frame_purple_sm.png")
+const TEX_FRAME_ORANGE := preload("res://UI/btn_frame_orange_sm.png")
+const TEX_FRAME_RED := preload("res://UI/btn_frame_red_sm.png")
 
 @onready var _overlay: Control = $Overlay
 @onready var _panel: PanelContainer = $Overlay/Center/Panel
@@ -25,8 +31,8 @@ const C_PAUSED_ACCENT := Color(1.0, 0.35, 0.45, 1.0)
 @onready var _hud_pause_btn: Button = $HudPauseBtn
 
 var _focus_items: Array[Control] = []
-var _sens_normal_style: StyleBoxFlat
-var _sens_active_style: StyleBoxFlat
+var _sens_normal_style: StyleBox
+var _sens_active_style: StyleBox
 
 static func load_saved_sensitivity() -> float:
 	var cfg := ConfigFile.new()
@@ -53,6 +59,23 @@ func _ready() -> void:
 
 	if _hud_pause_btn:
 		_hud_pause_btn.focus_mode = Control.FOCUS_NONE
+		var hud_norm := StyleBoxFlat.new()
+		hud_norm.bg_color = Color(0.05, 0.07, 0.14, 0.92)
+		hud_norm.border_color = C_CYAN
+		hud_norm.set_border_width_all(2)
+		hud_norm.set_corner_radius_all(5)
+		var hud_hov := StyleBoxFlat.new()
+		hud_hov.bg_color = Color(0.1, 0.12, 0.22, 0.98)
+		hud_hov.border_color = C_HOVER
+		hud_hov.set_border_width_all(2)
+		hud_hov.set_corner_radius_all(5)
+		_hud_pause_btn.add_theme_stylebox_override("normal", hud_norm)
+		_hud_pause_btn.add_theme_stylebox_override("hover", hud_hov)
+		_hud_pause_btn.add_theme_stylebox_override("pressed", hud_hov)
+		_hud_pause_btn.add_theme_color_override("font_color", Color.WHITE)
+		_hud_pause_btn.add_theme_color_override("font_hover_color", C_HOVER)
+		_hud_pause_btn.add_theme_color_override("font_outline_color", Color.BLACK)
+		_hud_pause_btn.add_theme_constant_override("outline_size", 4)
 		_hud_pause_btn.pressed.connect(open_pause)
 
 func _exit_tree() -> void:
@@ -155,11 +178,17 @@ func _refresh_music_button() -> void:
 func _setup_panel_style() -> void:
 	if not _panel:
 		return
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.04, 0.04, 0.08, 0.94)
-	box.border_color = Color(0.1, 0.96, 1.0, 0.75)
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(8)
+	var box := StyleBoxTexture.new()
+	box.texture = TEX_PANEL_CYAN
+	box.modulate_color = Color(0.85, 0.92, 1.0, 0.96)
+	box.texture_margin_left = 36.0
+	box.texture_margin_top = 24.0
+	box.texture_margin_right = 36.0
+	box.texture_margin_bottom = 24.0
+	box.content_margin_left = 18.0
+	box.content_margin_right = 18.0
+	box.content_margin_top = 14.0
+	box.content_margin_bottom = 14.0
 	_panel.add_theme_stylebox_override("panel", box)
 
 func _setup_buttons() -> void:
@@ -184,8 +213,14 @@ func _setup_buttons() -> void:
 		ctrl.focus_neighbor_bottom = ctrl.get_path_to(next_ctrl)
 
 func _setup_sensitivity_slot() -> void:
-	_sens_normal_style = _make_slot_style(Color(0.08, 0.09, 0.16, 0.75), Color(0.22, 0.26, 0.38, 0.7), 1)
-	_sens_active_style = _make_slot_style(Color(0.15, 0.08, 0.18, 0.95), C_HOVER, 2)
+	_sens_normal_style = _make_btn_style(TEX_FRAME_PURPLE, Color(0.75, 0.8, 0.92, 0.9), 16.0, 6.0)
+	_sens_active_style = _make_btn_style(TEX_FRAME_ORANGE, Color.WHITE, 16.0, 6.0)
+	if _sens_label:
+		_sens_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_sens_label.add_theme_constant_override("outline_size", 5)
+	if _sens_value:
+		_sens_value.add_theme_color_override("font_outline_color", Color.BLACK)
+		_sens_value.add_theme_constant_override("outline_size", 5)
 	if _sens_box:
 		_sens_box.add_theme_stylebox_override("panel", _sens_normal_style)
 		_sens_box.mouse_entered.connect(func() -> void:
@@ -242,18 +277,25 @@ func _update_sensitivity_label(value: float) -> void:
 	if _sens_value:
 		_sens_value.text = "%.1fx" % value
 
-func _make_slot_style(bg: Color, border: Color, border_width: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = bg
-	style.border_color = border
-	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(5)
-	style.set_content_margin_all(10)
+func _make_btn_style(tex: Texture2D, mod_col: Color = Color.WHITE, pad_x: float = 18.0, pad_y: float = 8.0) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = tex
+	style.modulate_color = mod_col
+	style.texture_margin_left = 18.0
+	style.texture_margin_top = 11.0
+	style.texture_margin_right = 18.0
+	style.texture_margin_bottom = 11.0
+	style.content_margin_left = pad_x
+	style.content_margin_right = pad_x
+	style.content_margin_top = pad_y
+	style.content_margin_bottom = pad_y
 	return style
 
 func _style_menu_button(btn: Button) -> void:
-	var normal := _make_slot_style(Color(0.08, 0.09, 0.16, 0.75), Color(0.22, 0.26, 0.38, 0.7), 1)
-	var active := _make_slot_style(Color(0.15, 0.08, 0.18, 0.95), C_HOVER, 2)
+	var normal_tex := TEX_FRAME_CYAN if btn == _btn_resume else (TEX_FRAME_RED if btn == _btn_main_menu else TEX_FRAME_PURPLE)
+	var active_tex := TEX_FRAME_RED if btn == _btn_main_menu else TEX_FRAME_ORANGE
+	var normal := _make_btn_style(normal_tex, Color(0.75, 0.8, 0.92, 0.9), 18.0, 8.0)
+	var active := _make_btn_style(active_tex, Color.WHITE, 18.0, 8.0)
 
 	btn.add_theme_stylebox_override("normal", normal)
 	btn.add_theme_stylebox_override("hover", active)
@@ -263,3 +305,16 @@ func _style_menu_button(btn: Button) -> void:
 	btn.add_theme_color_override("font_hover_color", Color.WHITE)
 	btn.add_theme_color_override("font_focus_color", Color.WHITE)
 	btn.add_theme_color_override("font_pressed_color", C_HOVER)
+	btn.add_theme_color_override("font_outline_color", Color.BLACK)
+	btn.add_theme_constant_override("outline_size", 5)
+
+	btn.focus_entered.connect(func() -> void:
+		btn.pivot_offset = btn.size * 0.5
+		var t := btn.create_tween()
+		t.tween_property(btn, "scale", Vector2(1.04, 1.04), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	)
+	btn.focus_exited.connect(func() -> void:
+		btn.pivot_offset = btn.size * 0.5
+		var t := btn.create_tween()
+		t.tween_property(btn, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	)
