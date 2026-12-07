@@ -2,22 +2,23 @@
 
 [ext_resource type="Script" uid="uid://cqa4bsuy21hq7" path="res://Scenes/scripts/pause_menu.gd" id="1_pause"]
 [ext_resource type="Texture2D" path="res://UI/banner_pause.png" id="2_pause_banner"]
+[ext_resource type="Texture2D" path="res://UI/btn_hud_pause.png" id="3_hud_pause"]
 
 [node name="PauseMenu" type="CanvasLayer" unique_id=1607354876]
 process_mode = 3
 layer = 100
 script = ExtResource("1_pause")
 
-[node name="HudPauseBtn" type="Button" parent="." unique_id=1497365594]
+[node name="HudPauseBtn" type="TextureButton" parent="." unique_id=1497365594]
 texture_filter = 1
 offset_left = 226.0
-offset_top = 12.0
-offset_right = 266.0
-offset_bottom = 44.0
+offset_top = 10.0
+offset_right = 274.0
+offset_bottom = 46.0
 focus_mode = 0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 16
-text = "||"
+texture_normal = ExtResource("3_hud_pause")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="Overlay" type="Control" parent="." unique_id=2010781193]
 visible = false

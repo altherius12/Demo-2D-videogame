@@ -9,6 +9,7 @@ const CARD_FRAME_TEXTURES: Array[Texture2D] = [
 	preload("res://UI/card_frame_orange.png"),
 ]
 
+@onready var _banner: TextureRect = $Banner
 @onready var _cards_row: HBoxContainer = $Center/CardsRow
 @onready var _btn_back: TextureButton = $BtnBack
 @onready var _flash: ColorRect = $Flash
@@ -25,6 +26,9 @@ func _ready() -> void:
 	_btn_back.focus_entered.connect(_on_card_hover.bind(_btn_back))
 	_btn_back.focus_exited.connect(_on_card_unhover.bind(_btn_back))
 	_btn_back.pressed.connect(_on_back)
+	var back_mat := ShaderMaterial.new()
+	back_mat.shader = _create_shine_shader()
+	_btn_back.material = back_mat
 	_interactive_buttons.append(_btn_back)
 
 	_build_cards()
@@ -33,6 +37,15 @@ func _ready() -> void:
 	_flash.color = Color(0, 0, 0, 1)
 	var t := create_tween()
 	t.tween_property(_flash, "color:a", 0.0, 0.35).set_ease(Tween.EASE_OUT)
+	_start_banner_float.call_deferred()
+
+func _start_banner_float() -> void:
+	if not _banner:
+		return
+	var base_y := _banner.position.y
+	var float_tween := create_tween().set_loops()
+	float_tween.tween_property(_banner, "position:y", base_y - 12.0, 1.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	float_tween.tween_property(_banner, "position:y", base_y + 12.0, 1.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
@@ -55,6 +68,7 @@ func _build_cards() -> void:
 		child.queue_free()
 
 	var unlocked_idx := LevelProgress.get_unlocked_index()
+	var card_shine_shader := _create_shine_shader()
 
 	for i in range(LevelProgress.LEVELS.size()):
 		var info := LevelProgress.LEVELS[i]
@@ -79,6 +93,7 @@ func _build_cards() -> void:
 			preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 			preview.texture = load(preview_path)
 			preview.modulate = Color(1.0, 1.0, 1.0, 1.0) if unlocked else Color(0.22, 0.22, 0.25, 0.45)
+			preview.use_parent_material = true
 			card.add_child(preview)
 		else:
 			var fallback_bg := ColorRect.new()
@@ -102,15 +117,19 @@ func _build_cards() -> void:
 		frame.patch_margin_right = 44
 		frame.patch_margin_bottom = 34
 		frame.modulate = Color(0.95, 0.98, 1.0, 1.0) if unlocked else Color(0.25, 0.28, 0.34, 0.75)
+		frame.use_parent_material = true
 		card.add_child(frame)
 
 		if unlocked:
+			var card_mat := ShaderMaterial.new()
+			card_mat.shader = card_shine_shader
+			card.material = card_mat
 			var path: String = info["path"]
 			card.mouse_entered.connect(_on_focusable_mouse_entered.bind(card))
 			card.mouse_exited.connect(_on_focusable_mouse_exited.bind(card))
 			card.focus_entered.connect(_on_card_hover.bind(card))
 			card.focus_exited.connect(_on_card_unhover.bind(card))
-			card.pressed.connect(_on_level_selected.bind(path))
+			card.pressed.connect(_on_level_selected.bind(card, path))
 			_interactive_buttons.append(card)
 			_unlocked_cards.append(card)
 		else:
@@ -157,6 +176,40 @@ func _on_card_hover(card: BaseButton) -> void:
 	var t := card.create_tween().set_parallel(true)
 	t.tween_property(card, "modulate", Color(1.18, 1.18, 1.18, 1.0), 0.12)
 	t.tween_property(card, "scale", Vector2(1.06, 1.06), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_trigger_shine(card)
+
+func _create_shine_shader() -> Shader:
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+uniform float shine_progress = -1.0;
+uniform float shine_width = 0.16;
+uniform float shine_strength = 0.65;
+uniform vec3 shine_color = vec3(0.85, 0.98, 1.0);
+
+void fragment() {
+	if (shine_progress >= 0.0 && shine_progress <= 1.0) {
+		float pos = mix(-0.35, 1.55, shine_progress);
+		float diag = UV.x + UV.y * 0.32;
+		float band = smoothstep(shine_width, 0.0, abs(diag - pos));
+		COLOR.rgb += shine_color * band * shine_strength * COLOR.a;
+	}
+}
+"""
+	return sh
+
+func _trigger_shine(btn: BaseButton) -> void:
+	var mat := btn.material as ShaderMaterial
+	if not mat:
+		return
+	if btn.has_meta("shine_tween"):
+		var old_t := btn.get_meta("shine_tween") as Tween
+		if old_t and old_t.is_valid():
+			old_t.kill()
+	mat.set_shader_parameter("shine_progress", 0.0)
+	var st := btn.create_tween()
+	st.tween_method(func(v: float) -> void: mat.set_shader_parameter("shine_progress", v), 0.0, 1.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	st.tween_callback(func() -> void: mat.set_shader_parameter("shine_progress", -1.0))
+	btn.set_meta("shine_tween", st)
 
 func _on_card_unhover(card: BaseButton) -> void:
 	card.pivot_offset = card.size * 0.5
@@ -164,9 +217,32 @@ func _on_card_unhover(card: BaseButton) -> void:
 	t.tween_property(card, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.16)
 	t.tween_property(card, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
-func _on_level_selected(scene_path: String) -> void:
+func _on_level_selected(card: Button, scene_path: String) -> void:
 	_lock()
-	_do_fade(func(): get_tree().change_scene_to_file(scene_path))
+	if not is_instance_valid(card):
+		_do_fade(func(): get_tree().change_scene_to_file(scene_path))
+		return
+
+	var slot_idx := card.get_index()
+	var placeholder := Control.new()
+	placeholder.custom_minimum_size = card.size
+	placeholder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cards_row.add_child(placeholder)
+	_cards_row.move_child(placeholder, slot_idx)
+
+	card.reparent(self, true)
+	move_child(card, _flash.get_index())
+	card.pivot_offset = card.size * 0.5
+	var center_pos := get_viewport_rect().size * 0.5 - card.size * 0.5
+
+	_flash.color = Color(0, 0, 0, 0)
+	RenderingServer.set_default_clear_color(Color.BLACK)
+
+	var t := create_tween().set_parallel(true)
+	t.tween_property(card, "position", center_pos, 0.6).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	t.tween_property(card, "scale", Vector2(10.0, 10.0), 0.6).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	t.tween_property(_flash, "color:a", 1.0, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.chain().tween_callback(func(): get_tree().change_scene_to_file(scene_path))
 
 func _on_back() -> void:
 	_lock()

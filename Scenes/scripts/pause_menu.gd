@@ -28,7 +28,7 @@ const TEX_FRAME_RED := preload("res://UI/btn_frame_red_sm.png")
 @onready var _sens_value: Label = $Overlay/Center/Panel/Margin/VBox/SensitivityBox/HBox/SensValue
 @onready var _btn_levels: Button = $Overlay/Center/Panel/Margin/VBox/BtnLevels
 @onready var _btn_main_menu: Button = $Overlay/Center/Panel/Margin/VBox/BtnMainMenu
-@onready var _hud_pause_btn: Button = $HudPauseBtn
+@onready var _hud_pause_btn: TextureButton = $HudPauseBtn
 
 var _focus_items: Array[Control] = []
 var _sens_normal_style: StyleBox
@@ -59,23 +59,18 @@ func _ready() -> void:
 
 	if _hud_pause_btn:
 		_hud_pause_btn.focus_mode = Control.FOCUS_NONE
-		var hud_norm := StyleBoxFlat.new()
-		hud_norm.bg_color = Color(0.05, 0.07, 0.14, 0.92)
-		hud_norm.border_color = C_CYAN
-		hud_norm.set_border_width_all(2)
-		hud_norm.set_corner_radius_all(5)
-		var hud_hov := StyleBoxFlat.new()
-		hud_hov.bg_color = Color(0.1, 0.12, 0.22, 0.98)
-		hud_hov.border_color = C_HOVER
-		hud_hov.set_border_width_all(2)
-		hud_hov.set_corner_radius_all(5)
-		_hud_pause_btn.add_theme_stylebox_override("normal", hud_norm)
-		_hud_pause_btn.add_theme_stylebox_override("hover", hud_hov)
-		_hud_pause_btn.add_theme_stylebox_override("pressed", hud_hov)
-		_hud_pause_btn.add_theme_color_override("font_color", Color.WHITE)
-		_hud_pause_btn.add_theme_color_override("font_hover_color", C_HOVER)
-		_hud_pause_btn.add_theme_color_override("font_outline_color", Color.BLACK)
-		_hud_pause_btn.add_theme_constant_override("outline_size", 4)
+		_hud_pause_btn.mouse_entered.connect(func() -> void:
+			_hud_pause_btn.pivot_offset = _hud_pause_btn.size * 0.5
+			var ht := _hud_pause_btn.create_tween().set_parallel(true)
+			ht.tween_property(_hud_pause_btn, "modulate", Color(1.15, 1.15, 1.15, 1.0), 0.1)
+			ht.tween_property(_hud_pause_btn, "scale", Vector2(1.08, 1.08), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		)
+		_hud_pause_btn.mouse_exited.connect(func() -> void:
+			_hud_pause_btn.pivot_offset = _hud_pause_btn.size * 0.5
+			var ht := _hud_pause_btn.create_tween().set_parallel(true)
+			ht.tween_property(_hud_pause_btn, "modulate", Color.WHITE, 0.12)
+			ht.tween_property(_hud_pause_btn, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		)
 		_hud_pause_btn.pressed.connect(open_pause)
 
 func _exit_tree() -> void:

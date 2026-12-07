@@ -19,6 +19,7 @@ const TEX_FRAME_ORANGE   := preload("res://UI/btn_frame_orange_sm.png")
 @onready var _btn_credits : TextureButton  = _find_menu_button("BtnCredits")
 @onready var _btn_exit    : TextureButton  = _find_menu_button("BtnExit")
 @onready var _overlay     : Control        = $Overlay
+@onready var _title_logo  : TextureRect    = $TitleLogo
 @onready var _ov_panel    : PanelContainer = $Overlay/Center/Panel
 @onready var _ov_banner   : TextureRect    = $Overlay/Center/Panel/Margin/Box/OvBanner
 @onready var _ov_body     : RichTextLabel  = $Overlay/Center/Panel/Margin/Box/OvBody
@@ -28,6 +29,7 @@ const TEX_FRAME_ORANGE   := preload("res://UI/btn_frame_orange_sm.png")
 
 var _buttons : Array[BaseButton] = []
 var _last_menu_btn : BaseButton = null
+var _logo_float_tween : Tween = null
 
 func _find_menu_button(btn_name: String) -> TextureButton:
 	for path in ["Menu/" + btn_name, "VBox/" + btn_name]:
@@ -43,10 +45,14 @@ func _ready() -> void:
 
 	_buttons = [_btn_play, _btn_options, _btn_credits, _btn_exit]
 
+	var shine_shader := _create_btn_shine_shader()
 	for i in range(_buttons.size()):
 		var btn := _buttons[i]
 		btn.focus_mode = Control.FOCUS_ALL
 		btn.modulate = Color(0.88, 0.88, 0.88, 1.0)
+		var mat := ShaderMaterial.new()
+		mat.shader = shine_shader
+		btn.material = mat
 		btn.mouse_entered.connect(_on_btn_mouse_entered.bind(btn))
 		btn.mouse_exited.connect(_on_btn_mouse_exited.bind(btn))
 		btn.focus_entered.connect(_on_hover.bind(btn))
@@ -79,6 +85,7 @@ func _ready() -> void:
 		_btn_music.focus_neighbor_bottom = _btn_music.get_path_to(_btn_close)
 		_btn_close.focus_neighbor_top = _btn_close.get_path_to(_btn_music)
 	_btn_play.grab_focus.call_deferred()
+	_start_logo_float.call_deferred()
 
 	# Fade-in: el FlashRect negro se hace transparente
 	_flash.color = Color(0, 0, 0, 1)
@@ -118,12 +125,54 @@ func _focus_active_panel() -> void:
 	elif not _buttons.is_empty():
 		_buttons[0].grab_focus()
 
+func _start_logo_float() -> void:
+	if not _title_logo:
+		return
+	var base_y := _title_logo.position.y
+	_logo_float_tween = create_tween().set_loops()
+	_logo_float_tween.tween_property(_title_logo, "position:y", base_y - 12.0, 1.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_logo_float_tween.tween_property(_title_logo, "position:y", base_y + 12.0, 1.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
 # ── Hover: brillo neón + zoom suave al pasar el cursor ────────────────────────
 func _on_hover(btn: BaseButton) -> void:
 	btn.pivot_offset = btn.size * 0.5
 	var t := btn.create_tween().set_parallel(true)
 	t.tween_property(btn, "modulate", Color(1.15, 1.15, 1.15, 1.0), 0.12)
 	t.tween_property(btn, "scale", Vector2(1.08, 1.08), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_trigger_btn_shine(btn)
+
+func _create_btn_shine_shader() -> Shader:
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+uniform float shine_progress = -1.0;
+uniform float shine_width = 0.16;
+uniform float shine_strength = 0.65;
+uniform vec3 shine_color = vec3(0.85, 0.98, 1.0);
+
+void fragment() {
+	if (shine_progress >= 0.0 && shine_progress <= 1.0) {
+		float pos = mix(-0.35, 1.55, shine_progress);
+		float diag = UV.x + UV.y * 0.32;
+		float band = smoothstep(shine_width, 0.0, abs(diag - pos));
+		COLOR.rgb += shine_color * band * shine_strength * COLOR.a;
+	}
+}
+"""
+	return sh
+
+func _trigger_btn_shine(btn: BaseButton) -> void:
+	var mat := btn.material as ShaderMaterial
+	if not mat:
+		return
+	if btn.has_meta("shine_tween"):
+		var old_t := btn.get_meta("shine_tween") as Tween
+		if old_t and old_t.is_valid():
+			old_t.kill()
+	mat.set_shader_parameter("shine_progress", 0.0)
+	var st := btn.create_tween()
+	st.tween_method(func(v: float) -> void: mat.set_shader_parameter("shine_progress", v), 0.0, 1.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	st.tween_callback(func() -> void: mat.set_shader_parameter("shine_progress", -1.0))
+	btn.set_meta("shine_tween", st)
 
 func _on_unhover(btn: BaseButton) -> void:
 	btn.pivot_offset = btn.size * 0.5
@@ -134,7 +183,26 @@ func _on_unhover(btn: BaseButton) -> void:
 # ── Acciones ──────────────────────────────────────────────────────────────────
 func _on_play() -> void:
 	_lock()
-	_do_fade(func(): get_tree().change_scene_to_file(GAME_SCENE))
+	if not _title_logo:
+		_do_fade(func(): get_tree().change_scene_to_file(GAME_SCENE))
+		return
+
+	if _logo_float_tween and _logo_float_tween.is_valid():
+		_logo_float_tween.kill()
+
+	# Colocar el logo por encima de los botones del menú para cubrir la pantalla
+	move_child(_title_logo, _flash.get_index())
+	_title_logo.pivot_offset = _title_logo.size * 0.5
+	var center_pos := get_viewport_rect().size * 0.5 - _title_logo.size * 0.5
+
+	_flash.color = Color(0, 0, 0, 0)
+	RenderingServer.set_default_clear_color(Color.BLACK)
+
+	var t := create_tween().set_parallel(true)
+	t.tween_property(_title_logo, "position", center_pos, 0.6).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	t.tween_property(_title_logo, "scale", Vector2(16.0, 16.0), 0.6).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	t.tween_property(_flash, "color:a", 1.0, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.chain().tween_callback(func(): get_tree().change_scene_to_file(GAME_SCENE))
 
 func _on_options() -> void:
 	_last_menu_btn = _btn_options
