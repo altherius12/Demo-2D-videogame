@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://dgab5x5pgv4sr" path="res://Backgrounds/neon_alien_night.png" id="8_neonalien"]
 [ext_resource type="AudioStream" uid="uid://t7fj815abk3b" path="res://Music/Locked_Behind_The_Glass.mp3" id="9_music"]
 [ext_resource type="Texture2D" uid="uid://ddi1rbsorje2h" path="res://Scenary/Walls__01.png" id="10_cover"]
+[ext_resource type="PackedScene" path="res://Scenes/title_plate_anim.tscn" id="11_plate"]
 
 [sub_resource type="TileSetAtlasSource" id="AtlasDown"]
 texture = ExtResource("7_brickdown")
@@ -103,8 +104,8 @@ color = Color(0, 0, 0, 1)
 [node name="NeonAlienBG" type="Sprite2D" parent="." unique_id=297942715]
 z_index = -10
 texture_repeat = 2
-position = Vector2(288, 84)
-scale = Vector2(0.28, 0.28)
+position = Vector2(297, 77.499985)
+scale = Vector2(0.19027612, 0.2016417)
 texture = ExtResource("8_neonalien")
 region_enabled = true
 region_rect = Rect2(0, 0, 3332, 2802)
@@ -228,7 +229,12 @@ position = Vector2(100, 300)
 [node name="LevelHUD" type="CanvasLayer" parent="." unique_id=1953701044]
 layer = 10
 
+[node name="PlateAnim" parent="LevelHUD" unique_id=1157309167 instance=ExtResource("11_plate")]
+position = Vector2(576, 56)
+scale = Vector2(9.2, 7)
+
 [node name="TransitionFlash" type="ColorRect" parent="LevelHUD" unique_id=1943701320]
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -238,17 +244,14 @@ mouse_filter = 2
 color = Color(0.1, 0.96, 1, 0.45)
 
 [node name="Level_02" type="Label" parent="LevelHUD" unique_id=1229476719]
-anchors_preset = 8
+anchors_preset = 5
 anchor_left = 0.5
-anchor_top = 0.5
 anchor_right = 0.5
-anchor_bottom = 0.5
 offset_left = -180.0
-offset_top = -44.0
+offset_top = 24.0
 offset_right = 180.0
-offset_bottom = 20.0
+offset_bottom = 88.0
 grow_horizontal = 2
-grow_vertical = 2
 theme_override_colors/font_color = Color(0.1, 0.96, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8

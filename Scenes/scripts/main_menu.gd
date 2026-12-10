@@ -14,12 +14,13 @@ const TEX_FRAME_CYAN     := preload("res://UI/btn_frame_cyan_sm.png")
 const TEX_FRAME_PURPLE   := preload("res://UI/btn_frame_purple_sm.png")
 const TEX_FRAME_ORANGE   := preload("res://UI/btn_frame_orange_sm.png")
 
-@onready var _btn_play    : TextureButton  = _find_menu_button("BtnPlay")
-@onready var _btn_options : TextureButton  = _find_menu_button("BtnOptions")
-@onready var _btn_credits : TextureButton  = _find_menu_button("BtnCredits")
-@onready var _btn_exit    : TextureButton  = _find_menu_button("BtnExit")
+@onready var _btn_play    : TextureButton  = _find_menu_button(["Play", "BtnPlay"])
+@onready var _btn_options : TextureButton  = _find_menu_button(["Options", "BtnOptions"])
+@onready var _btn_credits : TextureButton  = _find_menu_button(["Credits", "BtnCredits"])
+@onready var _btn_exit    : TextureButton  = _find_menu_button(["Exit", "BtnExit"])
 @onready var _overlay     : Control        = $Overlay
-@onready var _title_logo  : TextureRect    = $TitleLogo
+@onready var _ov_center   : Control        = get_node_or_null("Overlay/Center") as Control
+@onready var _title_logo  : TextureRect    = _find_title_logo()
 @onready var _ov_panel    : PanelContainer = $Overlay/Center/Panel
 @onready var _ov_banner   : TextureRect    = $Overlay/Center/Panel/Margin/Box/OvBanner
 @onready var _ov_body     : RichTextLabel  = $Overlay/Center/Panel/Margin/Box/OvBody
@@ -31,19 +32,33 @@ var _buttons : Array[BaseButton] = []
 var _last_menu_btn : BaseButton = null
 var _logo_float_tween : Tween = null
 
-func _find_menu_button(btn_name: String) -> TextureButton:
-	for path in ["Menu/" + btn_name, "VBox/" + btn_name]:
-		var found := get_node_or_null(path) as TextureButton
+func _find_menu_button(btn_names: Array[String]) -> TextureButton:
+	for btn_name in btn_names:
+		for path in ["Menu/" + btn_name, "VBox/" + btn_name]:
+			var found := get_node_or_null(path) as TextureButton
+			if found:
+				return found
+		var child := find_child(btn_name, true, false) as TextureButton
+		if child:
+			return child
+	return null
+
+func _find_title_logo() -> TextureRect:
+	for node_name in ["Aletron", "TitleLogo"]:
+		var found := get_node_or_null(node_name) as TextureRect
 		if found:
 			return found
-	return find_child(btn_name, true, false) as TextureButton
+	return null
 
 func _ready() -> void:
 	_overlay.visible     = false
 	_flash.color         = Color(0, 0, 0, 0)
 	_flash.mouse_filter  = Control.MOUSE_FILTER_IGNORE
 
-	_buttons = [_btn_play, _btn_options, _btn_credits, _btn_exit]
+	_buttons = []
+	for candidate in [_btn_play, _btn_options, _btn_credits, _btn_exit]:
+		if candidate:
+			_buttons.append(candidate)
 
 	var shine_shader := _create_btn_shine_shader()
 	for i in range(_buttons.size()):
@@ -62,10 +77,14 @@ func _ready() -> void:
 		btn.focus_neighbor_top = btn.get_path_to(prev_btn)
 		btn.focus_neighbor_bottom = btn.get_path_to(next_btn)
 
-	_btn_play.pressed.connect(_on_play)
-	_btn_options.pressed.connect(_on_options)
-	_btn_credits.pressed.connect(_on_credits)
-	_btn_exit.pressed.connect(_on_exit)
+	if _btn_play:
+		_btn_play.pressed.connect(_on_play)
+	if _btn_options:
+		_btn_options.pressed.connect(_on_options)
+	if _btn_credits:
+		_btn_credits.pressed.connect(_on_credits)
+	if _btn_exit:
+		_btn_exit.pressed.connect(_on_exit)
 	_btn_close.pressed.connect(_close_overlay)
 	_setup_overlay_panel_style()
 	if _btn_music:
@@ -84,7 +103,8 @@ func _ready() -> void:
 	if _btn_music:
 		_btn_music.focus_neighbor_bottom = _btn_music.get_path_to(_btn_close)
 		_btn_close.focus_neighbor_top = _btn_close.get_path_to(_btn_music)
-	_btn_play.grab_focus.call_deferred()
+	if _btn_play:
+		_btn_play.grab_focus.call_deferred()
 	_start_logo_float.call_deferred()
 
 	# Fade-in: el FlashRect negro se hace transparente
@@ -260,6 +280,10 @@ func _on_exit() -> void:
 func _show_overlay() -> void:
 	for btn in _buttons:
 		btn.focus_mode = Control.FOCUS_NONE
+	if _ov_center:
+		_ov_center.visible = true
+	if _ov_banner:
+		_ov_banner.visible = true
 	_overlay.modulate.a = 0.0
 	_overlay.visible    = true
 	var t := create_tween()

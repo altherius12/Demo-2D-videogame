@@ -3,33 +3,12 @@ extends Node2D
 @export var banner_hold_time: float = 1.6
 @export var total_enemies: int      = 12
 
-@onready var banner_label:    Label     = _resolve_banner_label()
-@onready var transition_rect: ColorRect = get_node_or_null("LevelHUD/TransitionFlash") as ColorRect
-
 var _kills: int         = 0
 var _portal: Node2D     = null
 var _portal_shown: bool = false
 
-func _resolve_banner_label() -> Label:
-	for path in ["LevelHUD/BannerLabel", "LevelHUD/Level_02"]:
-		var lbl := get_node_or_null(path) as Label
-		if lbl:
-			return lbl
-	return null
-
 func _ready() -> void:
-	# Flash de entrada
-	if transition_rect:
-		transition_rect.color = Color(0.1, 0.96, 1.0, 0.45)
-		var flash_tween := create_tween()
-		flash_tween.tween_property(transition_rect, "color:a", 0.0, 0.45)
-
-	# Banner
-	if banner_label:
-		banner_label.modulate = Color.WHITE
-		var banner_tween := create_tween()
-		banner_tween.tween_interval(banner_hold_time)
-		banner_tween.tween_property(banner_label, "modulate:a", 0.0, 0.6)
+	LevelBanner.setup_intro(self, banner_hold_time)
 
 	# Buscar y ocultar el portal de salida
 	_portal = get_node_or_null("%PortalExit") as Node2D

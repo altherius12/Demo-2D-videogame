@@ -5,8 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://ce33rduf0ncb5" path="res://UI/btn_options.png" id="3_options"]
 [ext_resource type="Texture2D" uid="uid://bcfigfa7fhxso" path="res://UI/btn_credits.png" id="4_credits"]
 [ext_resource type="Texture2D" uid="uid://bktibkp7bwfp6" path="res://UI/btn_exit.png" id="5_exit"]
-[ext_resource type="Texture2D" path="res://UI/logo_aletron.png" id="6_logo"]
-[ext_resource type="Texture2D" path="res://Backgrounds/main_menu_bg.png" id="7_bg"]
+[ext_resource type="Texture2D" uid="uid://ll16xyidgv8n" path="res://UI/logo_aletron.png" id="6_logo"]
+[ext_resource type="Texture2D" uid="uid://biabq8fdbn2m7" path="res://Backgrounds/main_menu_bg.png" id="7_bg"]
 
 [sub_resource type="Shader" id="Shader_bg"]
 code = "shader_type canvas_item;
@@ -120,18 +120,17 @@ stretch_mode = 6
 
 [node name="Menu" type="VBoxContainer" parent="." unique_id=646941592]
 layout_mode = 1
-offset_left = 120.0
-offset_top = 135.0
-offset_right = 400.0
-offset_bottom = 520.0
+offset_left = 438.0
+offset_top = 235.0
+offset_right = 718.0
+offset_bottom = 631.0
 theme_override_constants/separation = 14
 
 [node name="Spacer" type="Control" parent="Menu" unique_id=751037103]
-visible = false
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 
-[node name="BtnPlay" type="TextureButton" parent="Menu" unique_id=1351770136]
+[node name="Play" type="TextureButton" parent="Menu" unique_id=1351770136]
 custom_minimum_size = Vector2(260, 80)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -139,7 +138,7 @@ texture_normal = ExtResource("2_play")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="BtnOptions" type="TextureButton" parent="Menu" unique_id=1596052385]
+[node name="Options" type="TextureButton" parent="Menu" unique_id=1596052385]
 custom_minimum_size = Vector2(260, 80)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -147,7 +146,7 @@ texture_normal = ExtResource("3_options")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="BtnCredits" type="TextureButton" parent="Menu" unique_id=1770143543]
+[node name="Credits" type="TextureButton" parent="Menu" unique_id=1770143543]
 custom_minimum_size = Vector2(260, 80)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -155,7 +154,7 @@ texture_normal = ExtResource("4_credits")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="BtnExit" type="TextureButton" parent="Menu" unique_id=1074952038]
+[node name="Exit" type="TextureButton" parent="Menu" unique_id=1074952038]
 custom_minimum_size = Vector2(260, 80)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -163,7 +162,7 @@ texture_normal = ExtResource("5_exit")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="TitleLogo" type="TextureRect" parent="." unique_id=1918685350]
+[node name="Aletron" type="TextureRect" parent="." unique_id=1918685350]
 material = SubResource("ShaderMaterial_logo_shine")
 layout_mode = 1
 anchors_preset = 6
@@ -171,10 +170,10 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -760.0
-offset_top = -120.0
-offset_right = -20.0
-offset_bottom = 100.0
+offset_left = -903.0
+offset_top = -320.0
+offset_right = -163.0
+offset_bottom = -100.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
@@ -201,6 +200,7 @@ grow_vertical = 2
 color = Color(0.02, 0.02, 0.05, 0.8)
 
 [node name="Center" type="CenterContainer" parent="Overlay" unique_id=11389262]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -225,6 +225,7 @@ layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="OvBanner" type="TextureRect" parent="Overlay/Center/Panel/Margin/Box" unique_id=1529090004]
+visible = false
 texture_filter = 1
 custom_minimum_size = Vector2(260, 82)
 layout_mode = 2

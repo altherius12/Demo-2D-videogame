@@ -11,7 +11,7 @@ const LEVELS: Array[Dictionary] = [
 		"id": "tutorial",
 		"title": "tutorial",
 		"subtitle": "meadow arena",
-		"path": "res://Scenes/game.tscn",
+		"path": "res://Scenes/Tutorial.tscn",
 		"preview": "res://Backgrounds/meadow_frame1.png",
 	},
 	{

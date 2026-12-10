@@ -11,7 +11,10 @@
 [ext_resource type="Script" uid="uid://bdmfdauqtgewx" path="res://Scenes/scripts/mobile_controls.gd" id="10_mobile"]
 [ext_resource type="Script" uid="uid://c0bjvidevy34g" path="res://Scenes/scripts/minimap.gd" id="11_minimap"]
 [ext_resource type="Texture2D" uid="uid://dai14c24rtqj5" path="res://Weapons/Shotgun_01.png" id="12_shotgun"]
-[ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="13_pause"]
+[ext_resource type="PackedScene" uid="uid://61ss2yo2pgxc" path="res://Scenes/pause_menu.tscn" id="13_pause"]
+[ext_resource type="Texture2D" path="res://UI/btn_weapon_revolver.png" id="14_btn_revolver"]
+[ext_resource type="Texture2D" path="res://UI/btn_weapon_submachine.png" id="15_btn_submachine"]
+[ext_resource type="Texture2D" path="res://UI/btn_weapon_shotgun.png" id="16_btn_shotgun"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gymyn"]
 atlas = ExtResource("2_8erm5")
@@ -248,5 +251,47 @@ offset_bottom = -32.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
+
+[node name="WeaponBar" type="HBoxContainer" parent="MobileControls" unique_id=1609184401]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -168.0
+offset_top = -94.0
+offset_right = 168.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Revolver" type="TextureButton" parent="MobileControls/WeaponBar" unique_id=1498765120]
+texture_filter = 1
+custom_minimum_size = Vector2(100, 74)
+layout_mode = 2
+focus_mode = 0
+texture_normal = ExtResource("14_btn_revolver")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Submachine" type="TextureButton" parent="MobileControls/WeaponBar" unique_id=1306993785]
+texture_filter = 1
+custom_minimum_size = Vector2(100, 74)
+layout_mode = 2
+focus_mode = 0
+texture_normal = ExtResource("15_btn_submachine")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Shotgun" type="TextureButton" parent="MobileControls/WeaponBar" unique_id=725710770]
+texture_filter = 1
+custom_minimum_size = Vector2(100, 74)
+layout_mode = 2
+focus_mode = 0
+texture_normal = ExtResource("16_btn_shotgun")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="PauseMenu" parent="." unique_id=1549105231 instance=ExtResource("13_pause")]

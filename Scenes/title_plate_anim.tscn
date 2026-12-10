@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://c3e2r2esnt8gj" path="res://UI/title_plate_anim.png" id="1_plate"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp00"]
+atlas = ExtResource("1_plate")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp01"]
+atlas = ExtResource("1_plate")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp02"]
+atlas = ExtResource("1_plate")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp03"]
+atlas = ExtResource("1_plate")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp04"]
+atlas = ExtResource("1_plate")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp05"]
+atlas = ExtResource("1_plate")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp06"]
+atlas = ExtResource("1_plate")
+region = Rect2(192, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp07"]
+atlas = ExtResource("1_plate")
+region = Rect2(224, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp08"]
+atlas = ExtResource("1_plate")
+region = Rect2(256, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp09"]
+atlas = ExtResource("1_plate")
+region = Rect2(288, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp10"]
+atlas = ExtResource("1_plate")
+region = Rect2(320, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp11"]
+atlas = ExtResource("1_plate")
+region = Rect2(352, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp12"]
+atlas = ExtResource("1_plate")
+region = Rect2(384, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tp13"]
+atlas = ExtResource("1_plate")
+region = Rect2(416, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_titleplate"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp00")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp01")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp02")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp03")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp04")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp05")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp06")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp07")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp08")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp09")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp10")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp12")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tp13")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 10.0
+}]
+
+[node name="PlateAnim" type="AnimatedSprite2D"]
+texture_filter = 1
+position = Vector2(180, 32)
+scale = Vector2(9.2, 7.0)
+sprite_frames = SubResource("SpriteFrames_titleplate")
+animation = &"idle"
+autoplay = "idle"

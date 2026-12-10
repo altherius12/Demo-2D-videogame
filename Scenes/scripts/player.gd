@@ -332,7 +332,8 @@ func _update_weapon(delta: float) -> void:
 
 	var touch_shoot: bool = mobile_controls != null and bool(mobile_controls.get("wants_shoot"))
 	var touch_busy: bool = mobile_controls != null and mobile_controls.has_method("is_touch_active") and bool(mobile_controls.call("is_touch_active"))
-	var desktop_shoot: bool = (not touch_busy and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) \
+	var pointer_on_weapon_ui: bool = mobile_controls != null and mobile_controls.has_method("is_pointer_over_weapon_buttons") and bool(mobile_controls.call("is_pointer_over_weapon_buttons"))
+	var desktop_shoot: bool = (not touch_busy and not pointer_on_weapon_ui and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) \
 		or Input.is_action_pressed("shoot") \
 		or Input.is_physical_key_pressed(KEY_SPACE)
 

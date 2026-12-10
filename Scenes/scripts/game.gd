@@ -7,6 +7,7 @@ extends Node2D
 @export var spawn_offset_y_range: Vector2  = Vector2(-45.0, 10.0)
 @export var arena_bounds: Rect2            = Rect2(-116.0, -148.0, 216.0, 168.0)
 @export var bg_frame_duration: float       = 0.2
+@export var banner_hold_time: float        = 1.6
 
 const MEADOW_FRAMES: Array[Texture2D] = [
 	preload("res://Backgrounds/meadow_frame1.png"),
@@ -25,6 +26,7 @@ var _bg_frame: int      = 0
 
 func _ready() -> void:
 	randomize()
+	LevelBanner.setup_intro(self, banner_hold_time)
 	MusicManager.play_track("res://Music/Vector_Pursuit.ogg")
 
 	# Ocultar el portal al iniciar — aparecerá cuando se maten todos los enemigos

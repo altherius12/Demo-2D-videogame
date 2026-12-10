@@ -22,12 +22,20 @@ var _aim_knob: Vector2 = Vector2.ZERO
 
 @onready var move_pad: Control = $MovePad
 @onready var aim_pad: Control = $AimPad
-@onready var revolver_button: BaseButton = get_node_or_null("Revolver") as BaseButton
-@onready var submachine_button: BaseButton = get_node_or_null("Submachine") as BaseButton
-@onready var shotgun_button: BaseButton = get_node_or_null("Shotgun") as BaseButton
+@onready var revolver_button: BaseButton = _find_weapon_button("Revolver")
+@onready var submachine_button: BaseButton = _find_weapon_button("Submachine")
+@onready var shotgun_button: BaseButton = _find_weapon_button("Shotgun")
 @onready var swap_button: Button = get_node_or_null("SwapWeaponBtn") as Button
 
 var _weapon_buttons: Array[Dictionary] = []
+var _active_weapon_name: String = ""
+
+func _find_weapon_button(btn_name: String) -> BaseButton:
+	for path in ["WeaponBar/" + btn_name, btn_name]:
+		var found := get_node_or_null(path) as BaseButton
+		if found:
+			return found
+	return find_child(btn_name, true, false) as BaseButton
 
 func _ready() -> void:
 	var is_mobile := OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
@@ -50,21 +58,62 @@ func _ready() -> void:
 
 	if swap_button:
 		swap_button.pressed.connect(func() -> void: swap_weapon_requested.emit())
+	_sync_weapon_button_pivots.call_deferred()
 	_queue_redraw()
 
-func set_weapon_label(weapon_name: String) -> void:
-	var upper_name := weapon_name.to_upper()
-	var active_mod := Color(1.0, 1.0, 1.0, 1.0)
-	var inactive_mod := Color(0.55, 0.55, 0.55, 0.72)
+func _sync_weapon_button_pivots() -> void:
 	for entry in _weapon_buttons:
 		var btn := entry["btn"] as BaseButton
 		if btn:
-			btn.modulate = active_mod if upper_name == entry["name"] else inactive_mod
+			btn.pivot_offset = btn.size * 0.5
+
+func set_weapon_label(weapon_name: String) -> void:
+	var upper_name := weapon_name.to_upper()
+	var changed := (upper_name != _active_weapon_name)
+	_active_weapon_name = upper_name
+	var active_mod := Color(1.18, 1.18, 1.18, 1.0)
+	var inactive_mod := Color(0.55, 0.55, 0.62, 0.78)
+	for entry in _weapon_buttons:
+		var btn := entry["btn"] as BaseButton
+		if not btn:
+			continue
+		var is_active: bool = (upper_name == entry["name"])
+		btn.pivot_offset = btn.size * 0.5
+		var target_mod := active_mod if is_active else inactive_mod
+		var target_scale := Vector2(1.12, 1.12) if is_active else Vector2(0.94, 0.94)
+		btn.z_index = 2 if is_active else 0
+		if changed and is_inside_tree():
+			if btn.has_meta("select_tween"):
+				var prev_t := btn.get_meta("select_tween") as Tween
+				if prev_t and prev_t.is_valid():
+					prev_t.kill()
+			var t := btn.create_tween().set_parallel(true)
+			t.tween_property(btn, "modulate", target_mod, 0.14)
+			t.tween_property(btn, "scale", target_scale, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			btn.set_meta("select_tween", t)
+		else:
+			btn.modulate = target_mod
+			btn.scale = target_scale
 	if swap_button:
 		swap_button.text = "ARMA: %s" % upper_name
 
 func is_touch_active() -> bool:
 	return _move_finger != -1 or _aim_finger != -1
+
+func is_pointer_over_weapon_buttons() -> bool:
+	if not visible:
+		return false
+	var vp := get_viewport()
+	if not vp:
+		return false
+	var mouse_pos := vp.get_mouse_position()
+	for entry in _weapon_buttons:
+		var btn := entry["btn"] as BaseButton
+		if btn and btn.visible and btn.get_global_rect().has_point(mouse_pos):
+			return true
+	if swap_button and swap_button.visible and swap_button.get_global_rect().has_point(mouse_pos):
+		return true
+	return false
 
 func _input(event: InputEvent) -> void:
 	if not visible:

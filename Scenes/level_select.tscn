@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://cfixl061pl72u"]
 
 [ext_resource type="Script" uid="uid://dvdp30wpdkd3l" path="res://Scenes/scripts/level_select.gd" id="1_levelselect"]
-[ext_resource type="Texture2D" path="res://UI/banner_level_selector.png" id="2_banner"]
+[ext_resource type="Texture2D" uid="uid://bnbghyqjxwcab" path="res://UI/banner_level_selector.png" id="2_banner"]
 [ext_resource type="Texture2D" uid="uid://c3auum4b4atki" path="res://UI/btn_back_arrow.png" id="3_back"]
-[ext_resource type="Texture2D" path="res://Backgrounds/main_menu_bg.png" id="4_bg"]
+[ext_resource type="Texture2D" uid="uid://biabq8fdbn2m7" path="res://Backgrounds/main_menu_bg.png" id="4_bg"]
 
 [sub_resource type="Shader" id="Shader_bg"]
 code = "shader_type canvas_item;
