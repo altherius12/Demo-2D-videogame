@@ -162,7 +162,7 @@ func _detach_trail() -> void:
 	if not _trail or not is_instance_valid(_trail):
 		return
 	var parent_node := get_parent()
-	if not parent_node:
+	if not parent_node or not parent_node.is_inside_tree():
 		return
 	_trail.reparent(parent_node, true)
 	var fade := _trail.create_tween()
@@ -216,7 +216,9 @@ func _spawn_impact_vfx() -> void:
 	impact.add_child(sparks)
 	sparks.emitting = true
 
-	get_tree().create_timer(0.28).timeout.connect(impact.queue_free)
+	var cleanup := impact.create_tween()
+	cleanup.tween_interval(0.28)
+	cleanup.tween_callback(impact.queue_free)
 
 func _create_glow_texture() -> Texture2D:
 	if _cached_glow_tex:

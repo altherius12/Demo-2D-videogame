@@ -10,6 +10,7 @@ layer = 100
 script = ExtResource("1_pause")
 
 [node name="HudPauseBtn" type="TextureButton" parent="." unique_id=1497365594]
+visible = false
 texture_filter = 1
 offset_left = 226.0
 offset_top = 10.0

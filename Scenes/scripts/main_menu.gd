@@ -31,6 +31,7 @@ const TEX_FRAME_ORANGE   := preload("res://UI/btn_frame_orange_sm.png")
 var _buttons : Array[BaseButton] = []
 var _last_menu_btn : BaseButton = null
 var _logo_float_tween : Tween = null
+var _is_transitioning : bool = false
 
 func _find_menu_button(btn_names: Array[String]) -> TextureButton:
 	for btn_name in btn_names:
@@ -113,6 +114,8 @@ func _ready() -> void:
 	t.tween_property(_flash, "color:a", 0.0, 0.5).set_ease(Tween.EASE_OUT)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _is_transitioning:
+		return
 	if _overlay.visible and event.is_action_pressed("ui_cancel"):
 		_close_overlay()
 		get_viewport().set_input_as_handled()
@@ -202,6 +205,8 @@ func _on_unhover(btn: BaseButton) -> void:
 
 # ── Acciones ──────────────────────────────────────────────────────────────────
 func _on_play() -> void:
+	if _is_transitioning:
+		return
 	_lock()
 	if not _title_logo:
 		_do_fade(func(): get_tree().change_scene_to_file(GAME_SCENE))
@@ -272,6 +277,8 @@ func _refresh_music_button() -> void:
 	_btn_music.add_theme_color_override("font_pressed_color", accent)
 
 func _on_exit() -> void:
+	if _is_transitioning:
+		return
 	_lock()
 	MusicManager.stop_music()
 	_do_fade(func(): get_tree().quit())
@@ -314,6 +321,7 @@ func _do_fade(callback: Callable) -> void:
 	t.tween_callback(callback)
 
 func _lock() -> void:
+	_is_transitioning = true
 	for btn in _buttons:
 		btn.disabled = true
 

@@ -12,9 +12,9 @@
 [ext_resource type="Script" uid="uid://c0bjvidevy34g" path="res://Scenes/scripts/minimap.gd" id="11_minimap"]
 [ext_resource type="Texture2D" uid="uid://dai14c24rtqj5" path="res://Weapons/Shotgun_01.png" id="12_shotgun"]
 [ext_resource type="PackedScene" uid="uid://61ss2yo2pgxc" path="res://Scenes/pause_menu.tscn" id="13_pause"]
-[ext_resource type="Texture2D" path="res://UI/btn_weapon_revolver.png" id="14_btn_revolver"]
-[ext_resource type="Texture2D" path="res://UI/btn_weapon_submachine.png" id="15_btn_submachine"]
-[ext_resource type="Texture2D" path="res://UI/btn_weapon_shotgun.png" id="16_btn_shotgun"]
+[ext_resource type="Texture2D" uid="uid://c6mxkwwppjdea" path="res://UI/btn_weapon_revolver.png" id="14_btn_revolver"]
+[ext_resource type="Texture2D" uid="uid://cyfyfr8yh70pk" path="res://UI/btn_weapon_submachine.png" id="15_btn_submachine"]
+[ext_resource type="Texture2D" uid="uid://rrdp7038klpt" path="res://UI/btn_weapon_shotgun.png" id="16_btn_shotgun"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gymyn"]
 atlas = ExtResource("2_8erm5")
@@ -128,6 +128,7 @@ radius = 7.5
 
 [node name="player" type="CharacterBody2D" unique_id=907654423 groups=["player"]]
 script = ExtResource("1_cvnsp")
+speed = 120.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1489960790]
 position = Vector2(0, -24)
@@ -141,7 +142,8 @@ shape = SubResource("CircleShape2D_player_body")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=2113791671]
 position = Vector2(0, -24)
-zoom = Vector2(6.39, 6.39)
+ignore_rotation = false
+zoom = Vector2(4.64, 4.64)
 position_smoothing_enabled = true
 position_smoothing_speed = 7.0
 
@@ -151,28 +153,38 @@ position = Vector2(0, -22)
 
 [node name="Revolver" type="Sprite2D" parent="WeaponPivot" unique_id=59108825]
 visible = false
-position = Vector2(11, 0)
-scale = Vector2(0.83999753, 0.71999997)
+position = Vector2(6.1433496, 5.6428547)
+scale = Vector2(0.5364569, 0.45982152)
 texture = ExtResource("5_weapon")
 
+[node name="Muzzle" type="Marker2D" parent="WeaponPivot/Revolver" unique_id=2079289474]
+position = Vector2(13, -4)
+gizmo_extents = 5.0
+
 [node name="Submachine" type="Sprite2D" parent="WeaponPivot" unique_id=1842390512]
-position = Vector2(11, 0)
-scale = Vector2(0.83999753, 0.71999997)
+position = Vector2(5.78002, 5.2599998)
+scale = Vector2(0.51374876, 0.39124998)
 texture = ExtResource("8_submachine")
+
+[node name="Muzzle" type="Marker2D" parent="WeaponPivot/Submachine" unique_id=2079289473]
+position = Vector2(13, -4.5)
+gizmo_extents = 5.0
 
 [node name="Shotgun" type="Sprite2D" parent="WeaponPivot" unique_id=392267397]
 visible = false
-position = Vector2(11, 0)
-scale = Vector2(0.83999753, 0.71999997)
+position = Vector2(6.2800198, 4.045709)
+scale = Vector2(0.54499876, 0.46714315)
 texture = ExtResource("12_shotgun")
 
-[node name="Muzzle" type="Marker2D" parent="WeaponPivot" unique_id=2079289473]
-position = Vector2(22, -2)
+[node name="Muzzle" type="Marker2D" parent="WeaponPivot/Shotgun" unique_id=2079289475]
+position = Vector2(15, -3)
+gizmo_extents = 5.0
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=630198347]
 layer = 10
 
 [node name="HealthBarBg" type="ColorRect" parent="HUD" unique_id=947099517]
+visible = false
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 216.0

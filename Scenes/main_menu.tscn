@@ -120,10 +120,16 @@ stretch_mode = 6
 
 [node name="Menu" type="VBoxContainer" parent="." unique_id=646941592]
 layout_mode = 1
-offset_left = 438.0
-offset_top = 235.0
-offset_right = 718.0
-offset_bottom = 631.0
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -130.0
+offset_top = -396.0
+offset_right = 130.0
+grow_horizontal = 2
+grow_vertical = 0
 theme_override_constants/separation = 14
 
 [node name="Spacer" type="Control" parent="Menu" unique_id=751037103]
@@ -165,17 +171,13 @@ stretch_mode = 5
 [node name="Aletron" type="TextureRect" parent="." unique_id=1918685350]
 material = SubResource("ShaderMaterial_logo_shine")
 layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -903.0
-offset_top = -320.0
-offset_right = -163.0
-offset_bottom = -100.0
-grow_horizontal = 0
-grow_vertical = 2
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -370.0
+offset_right = 370.0
+offset_bottom = 220.0
+grow_horizontal = 2
 mouse_filter = 2
 texture = ExtResource("6_logo")
 expand_mode = 1
@@ -183,6 +185,7 @@ stretch_mode = 5
 
 [node name="Overlay" type="Control" parent="." unique_id=1901631276]
 visible = false
+modulate = Color(0.16862746, 0.0627451, 1, 1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -200,7 +203,6 @@ grow_vertical = 2
 color = Color(0.02, 0.02, 0.05, 0.8)
 
 [node name="Center" type="CenterContainer" parent="Overlay" unique_id=11389262]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

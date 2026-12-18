@@ -58,6 +58,7 @@ func _ready() -> void:
 	_refresh_music_button()
 
 	if _hud_pause_btn:
+		_hud_pause_btn.visible = true
 		_hud_pause_btn.focus_mode = Control.FOCUS_NONE
 		_hud_pause_btn.mouse_entered.connect(func() -> void:
 			_hud_pause_btn.pivot_offset = _hud_pause_btn.size * 0.5

@@ -1,7 +1,7 @@
 extends Node2D
 
 @export var banner_hold_time: float = 1.6
-@export var total_enemies: int      = 10   # cuántos enemigos hay en la escena
+@export var total_enemies: int      = 16   # cuántos enemigos hay en la escena
 
 var _kills: int         = 0
 var _portal: Node2D     = null
@@ -18,9 +18,17 @@ func _ready() -> void:
 		_portal.set_deferred("monitorable", false)
 
 	# Registrar todos los enemigos presentes en la escena
+	var registered_count := 0
 	for child in get_children():
 		if child.is_in_group("enemies"):
 			_register_enemy(child)
+			registered_count += 1
+
+	if registered_count > 0:
+		total_enemies = registered_count
+	elif not _portal_shown:
+		_portal_shown = true
+		_reveal_portal()
 
 	MusicManager.play_track("res://Music/Sunset_Over_Level_Eight.mp3")
 

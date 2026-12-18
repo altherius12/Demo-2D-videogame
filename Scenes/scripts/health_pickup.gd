@@ -68,9 +68,12 @@ func _physics_process(delta: float) -> void:
 		var player_max: Variant = _target_player.get("max_health")
 		var injured: bool = typeof(player_health) == TYPE_INT and typeof(player_max) == TYPE_INT and int(player_health) < int(player_max)
 		if not only_pickup_when_injured or injured:
-			var to_player := _target_player.global_position + Vector2(0, -16) - global_position
+			var col := _target_player.get_node_or_null("CollisionShape2D") as Node2D
+			var target_center := col.global_position if col else (_target_player.global_position + Vector2(0, -16.0 * absf(_target_player.global_scale.y)))
+			var eff_magnet := magnet_radius * maxf(maxf(absf(_target_player.global_scale.x), absf(_target_player.global_scale.y)), 1.0)
+			var to_player := target_center - global_position
 			var dist := to_player.length()
-			if dist <= magnet_radius and dist > 0.001:
+			if dist <= eff_magnet and dist > 0.001:
 				global_position += (to_player / dist) * magnet_speed * delta
 			for body in get_overlapping_bodies():
 				if body == _target_player:
@@ -145,7 +148,9 @@ func _spawn_pickup_vfx() -> void:
 	sparks.color_ramp = grad
 	parent_node.add_child(sparks)
 	sparks.emitting = true
-	get_tree().create_timer(0.35).timeout.connect(sparks.queue_free)
+	var cleanup := sparks.create_tween()
+	cleanup.tween_interval(0.35)
+	cleanup.tween_callback(sparks.queue_free)
 
 func _get_heart_texture() -> Texture2D:
 	if _cached_heart_tex:

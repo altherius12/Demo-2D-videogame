@@ -35,6 +35,9 @@ func play_track(stream_path: String, volume_db: float = -6.0) -> void:
 	if _current_path == stream_path and (_player.playing or is_paused):
 		_player.stream_paused = is_paused
 		return
+	if _player and (_player.playing or _player.stream != null):
+		_player.stop()
+		_player.stream = null
 	var stream := load(stream_path) as AudioStream
 	if not stream:
 		push_warning("MusicManager: no se pudo cargar la pista: %s" % stream_path)
@@ -64,17 +67,12 @@ func _notification(what: int) -> void:
 
 func _exit_tree() -> void:
 	stop_music()
-	if _player:
-		if _player.get_parent() == self:
-			remove_child(_player)
-		_player.free()
-		_player = null
 
 func stop_music() -> void:
 	_current_path = ""
 	if _player:
-		_player.stream_paused = false
 		_player.stop()
+		_player.stream_paused = false
 		_player.stream = null
 
 func _save_settings() -> void:

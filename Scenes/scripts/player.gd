@@ -31,7 +31,9 @@ const WEAPON_CONFIGS := [
 		"fire_rate": 0.55,
 		"bullet_speed": 240.0,
 		"damage": 4,
-		"muzzle_offset": Vector2(22.0, -3.0),
+		"recoil": 2.4,
+		"barrel_tip_px": Vector2(13.0, -4.0),
+		"muzzle_offset": Vector2(13.1, 3.8),
 		"enable_vfx": false,
 		"hide_bullet_sprite": false,
 	},
@@ -41,7 +43,9 @@ const WEAPON_CONFIGS := [
 		"fire_rate": 0.11,
 		"bullet_speed": 340.0,
 		"damage": 1,
-		"muzzle_offset": Vector2(22.0, -2.0),
+		"recoil": 1.8,
+		"barrel_tip_px": Vector2(13.0, -4.5),
+		"muzzle_offset": Vector2(12.5, 3.5),
 		"enable_vfx": true,
 		"hide_bullet_sprite": true,
 	},
@@ -54,8 +58,9 @@ const WEAPON_CONFIGS := [
 		"pellet_count": 5,
 		"spread_degrees": 24.0,
 		"bullet_lifetime": 0.42,
-		"recoil": 6.5,
-		"muzzle_offset": Vector2(24.0, -2.0),
+		"recoil": 3.8,
+		"barrel_tip_px": Vector2(15.0, -3.0),
+		"muzzle_offset": Vector2(14.5, 2.6),
 		"enable_vfx": true,
 		"hide_bullet_sprite": false,
 		"vfx_primary_color": Color(1.0, 0.72, 0.15, 1.0),
@@ -68,6 +73,7 @@ const SUBMACHINE_SFX: AudioStream = preload("res://SFX/submachine_shot.wav")
 const SHOTGUN_SFX: AudioStream = preload("res://SFX/shotgun_shot.wav")
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var health_bar_bg: Control = get_node_or_null("HUD/HealthBarBg") as Control
 @onready var health_fill: ColorRect = get_node_or_null("HUD/HealthBarBg/HealthBarFill") as ColorRect
 @onready var health_label: Label = get_node_or_null("HUD/HealthBarBg/HealthLabel") as Label
 @onready var crosshair: Sprite2D = get_node_or_null("Crosshair") as Sprite2D
@@ -76,14 +82,17 @@ const SHOTGUN_SFX: AudioStream = preload("res://SFX/shotgun_shot.wav")
 var weapon_pivot: Node2D
 var weapon_sprite: Sprite2D
 var weapon_sprites: Array[Sprite2D] = []
+var weapon_base_positions: Array[Vector2] = []
+var weapon_muzzles: Array[Marker2D] = []
+var weapon_muzzle_base_positions: Array[Vector2] = []
 var muzzle: Marker2D
 
 var _is_resetting_frame: bool = false
 var _current_facing_animation: StringName = &"Top_Down"
 var _fire_cooldown: float = 0.0
-var _weapon_base_x: float = 11.0
+var _weapon_base_pos: Vector2 = Vector2(6.0, 5.0)
 var _current_weapon_index: int = 1
-var _muzzle_offset: Vector2 = Vector2(22.0, -2.0)
+var _muzzle_offset: Vector2 = Vector2(12.5, 4.2)
 var _revolver_sfx_player: AudioStreamPlayer = null
 var _submachine_sfx_player: AudioStreamPlayer = null
 var _shotgun_sfx_player: AudioStreamPlayer = null
@@ -103,6 +112,8 @@ func _ready() -> void:
 	motion_mode = MOTION_MODE_FLOATING
 	_health = maxi(max_health, 1)
 	_load_aim_sensitivity()
+	if health_bar_bg:
+		health_bar_bg.visible = true
 	if health_fill:
 		_health_bar_width = health_fill.size.x
 	_update_health_bar()
@@ -216,6 +227,10 @@ func _setup_weapon() -> void:
 		add_child(weapon_pivot)
 
 	weapon_sprites.clear()
+	weapon_base_positions.clear()
+	weapon_muzzles.clear()
+	weapon_muzzle_base_positions.clear()
+	var shared_muzzle := weapon_pivot.get_node_or_null("Muzzle") as Marker2D
 	for cfg in WEAPON_CONFIGS:
 		var node_name: String = cfg["name"]
 		var tex_path: String = cfg["texture_path"]
@@ -223,7 +238,7 @@ func _setup_weapon() -> void:
 		if not node:
 			node = Sprite2D.new()
 			node.name = node_name
-			node.position = Vector2(_weapon_base_x, 0)
+			node.position = _weapon_base_pos
 			weapon_pivot.add_child(node)
 		if not node.texture and ResourceLoader.exists(tex_path):
 			var loaded := load(tex_path) as Texture2D
@@ -232,13 +247,23 @@ func _setup_weapon() -> void:
 		if not node.texture:
 			node.texture = _create_weapon_texture()
 		weapon_sprites.append(node)
+		weapon_base_positions.append(node.position)
 
-	muzzle = weapon_pivot.get_node_or_null("Muzzle") as Marker2D
-	if not muzzle:
-		muzzle = Marker2D.new()
-		muzzle.name = "Muzzle"
-		muzzle.position = _muzzle_offset
-		weapon_pivot.add_child(muzzle)
+		var weapon_muzzle := node.get_node_or_null("Muzzle") as Marker2D
+		if weapon_muzzle:
+			weapon_muzzles.append(weapon_muzzle)
+			weapon_muzzle_base_positions.append(weapon_muzzle.position)
+		else:
+			if not shared_muzzle:
+				shared_muzzle = Marker2D.new()
+				shared_muzzle.name = "Muzzle"
+				weapon_pivot.add_child(shared_muzzle)
+			var fallback_offset: Vector2 = cfg["muzzle_offset"]
+			if cfg.has("barrel_tip_px"):
+				var tip_px: Vector2 = cfg["barrel_tip_px"]
+				fallback_offset = node.position + Vector2(tip_px.x * absf(node.scale.x), tip_px.y * absf(node.scale.y))
+			weapon_muzzles.append(shared_muzzle)
+			weapon_muzzle_base_positions.append(fallback_offset)
 
 	_equip_weapon(starting_weapon)
 
@@ -249,14 +274,18 @@ func _equip_weapon(index: int) -> void:
 	fire_rate = cfg["fire_rate"]
 	bullet_speed = cfg["bullet_speed"]
 	bullet_damage = cfg["damage"]
-	_muzzle_offset = cfg["muzzle_offset"]
 
 	for i in range(weapon_sprites.size()):
 		var node := weapon_sprites[i]
+		var base_pos: Vector2 = weapon_base_positions[i] if i < weapon_base_positions.size() else _weapon_base_pos
 		node.visible = (i == clamped_idx)
-		node.position.x = _weapon_base_x
+		node.position = base_pos
 		if i == clamped_idx:
 			weapon_sprite = node
+			_weapon_base_pos = base_pos
+
+	muzzle = weapon_muzzles[clamped_idx] if clamped_idx < weapon_muzzles.size() else weapon_pivot.get_node_or_null("Muzzle") as Marker2D
+	_muzzle_offset = weapon_muzzle_base_positions[clamped_idx] if clamped_idx < weapon_muzzle_base_positions.size() else cfg["muzzle_offset"]
 
 	if muzzle:
 		muzzle.position = _muzzle_offset
@@ -324,16 +353,18 @@ func _update_weapon(delta: float) -> void:
 	if weapon_sprite:
 		var aiming_left := cos(weapon_pivot.rotation) < 0.0
 		weapon_sprite.flip_v = aiming_left
+		weapon_sprite.position.y = -_weapon_base_pos.y if aiming_left else _weapon_base_pos.y
 		if muzzle:
 			muzzle.position.x = _muzzle_offset.x
-			muzzle.position.y = absf(_muzzle_offset.y) if aiming_left else -absf(_muzzle_offset.y)
+			muzzle.position.y = -_muzzle_offset.y if aiming_left else _muzzle_offset.y
 		# Recuperar suavemente la posición tras el retroceso del disparo
-		weapon_sprite.position.x = move_toward(weapon_sprite.position.x, _weapon_base_x, 35.0 * delta)
+		weapon_sprite.position.x = move_toward(weapon_sprite.position.x, _weapon_base_pos.x, 35.0 * delta)
 
 	var touch_shoot: bool = mobile_controls != null and bool(mobile_controls.get("wants_shoot"))
 	var touch_busy: bool = mobile_controls != null and mobile_controls.has_method("is_touch_active") and bool(mobile_controls.call("is_touch_active"))
 	var pointer_on_weapon_ui: bool = mobile_controls != null and mobile_controls.has_method("is_pointer_over_weapon_buttons") and bool(mobile_controls.call("is_pointer_over_weapon_buttons"))
-	var desktop_shoot: bool = (not touch_busy and not pointer_on_weapon_ui and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) \
+	var pointer_on_ui_button: bool = get_viewport().gui_get_hovered_control() is BaseButton
+	var desktop_shoot: bool = (not touch_busy and not pointer_on_weapon_ui and not pointer_on_ui_button and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) \
 		or Input.is_action_pressed("shoot") \
 		or Input.is_physical_key_pressed(KEY_SPACE)
 
@@ -366,8 +397,8 @@ func _shoot() -> void:
 
 		var pellet_angle := base_angle + angle_offset
 		var shoot_dir := Vector2.RIGHT.rotated(pellet_angle)
-		bullet.global_position = muzzle.global_position
-		bullet.global_rotation = pellet_angle
+		bullet.position = (parent_scene as Node2D).to_local(muzzle.global_position) if parent_scene is Node2D else muzzle.global_position
+		bullet.rotation = pellet_angle
 		bullet.set("direction", shoot_dir)
 		bullet.set("speed", bullet_speed)
 		bullet.set("damage", bullet_damage)
@@ -394,7 +425,7 @@ func _shoot() -> void:
 
 	# Efecto de retroceso (recoil) en el arma y pulso en el crosshair al disparar
 	if weapon_sprite:
-		weapon_sprite.position.x = _weapon_base_x - float(cfg.get("recoil", 3.5))
+		weapon_sprite.position.x = _weapon_base_pos.x - float(cfg.get("recoil", 2.4))
 	if crosshair:
 		crosshair.scale = _crosshair_base_scale * 1.35
 
