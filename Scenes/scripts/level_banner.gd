@@ -5,6 +5,10 @@ static func setup_intro(host: Node, hold_time: float = 1.6) -> void:
 	if not host:
 		return
 
+	var level_hud := host.get_node_or_null("LevelHUD") as CanvasLayer
+	if level_hud:
+		level_hud.visible = true
+
 	var transition_rect := host.get_node_or_null("LevelHUD/TransitionFlash") as ColorRect
 	if transition_rect:
 		transition_rect.color = Color(0.1, 0.96, 1.0, 0.45)

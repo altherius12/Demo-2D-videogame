@@ -21,6 +21,7 @@ const MEADOW_FRAMES: Array[Texture2D] = [
 var _kills: int         = 0        # cuántos enemigos se han matado en total
 var _active: int        = 0        # enemigos vivos ahora mismo
 var _portal_shown: bool = false    # para no mostrarlo más de una vez
+var _use_respawn: bool  = false
 var _bg_timer: float    = 0.0
 var _bg_frame: int      = 0
 
@@ -43,9 +44,14 @@ func _ready() -> void:
 			existing += 1
 			_active  += 1
 
-	# Completar hasta max_enemies
-	for _i in range(maxi(0, max_enemies - existing)):
-		_spawn_enemy()
+	if existing > 0:
+		max_enemies = existing
+		_use_respawn = false
+	else:
+		_use_respawn = true
+		# Completar hasta max_enemies solo si no hay enemigos colocados en el editor
+		for _i in range(maxi(0, max_enemies - existing)):
+			_spawn_enemy()
 
 func _process(delta: float) -> void:
 	if _meadow_bg and MEADOW_FRAMES.size() > 1:
@@ -76,8 +82,8 @@ func _on_enemy_died() -> void:
 		_reveal_portal()
 		return   # no hay más respawn después de completar el nivel
 
-	# Respawn normal si aún no se completó
-	if not _portal_shown:
+	# Respawn normal solo si se están generando enemigos dinámicamente
+	if _use_respawn and not _portal_shown:
 		var timer := get_tree().create_timer(respawn_delay)
 		timer.timeout.connect(_on_respawn_timeout)
 

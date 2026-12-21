@@ -12,28 +12,28 @@ const LEVELS: Array[Dictionary] = [
 		"title": "tutorial",
 		"subtitle": "meadow arena",
 		"path": "res://Scenes/Tutorial.tscn",
-		"preview": "res://Backgrounds/meadow_frame1.png",
+		"preview": "",
 	},
 	{
 		"id": "level_01",
 		"title": "level 1",
 		"subtitle": "alien planet",
 		"path": "res://Scenes/level_01.tscn",
-		"preview": "res://Backgrounds/alien_planet_frame1.png",
+		"preview": "",
 	},
 	{
 		"id": "level_02",
 		"title": "level 2",
 		"subtitle": "sector 02",
 		"path": "res://Scenes/level_02.tscn",
-		"preview": "res://Backgrounds/neon_alien_night.png",
+		"preview": "",
 	},
 	{
 		"id": "level_03",
 		"title": "level 3",
 		"subtitle": "final sector",
 		"path": "res://Scenes/level_03.tscn",
-		"preview": "res://Backgrounds/alien_desert_frame1.png",
+		"preview": "",
 	},
 ]
 

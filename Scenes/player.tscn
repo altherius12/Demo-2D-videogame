@@ -143,7 +143,7 @@ shape = SubResource("CircleShape2D_player_body")
 [node name="Camera2D" type="Camera2D" parent="." unique_id=2113791671]
 position = Vector2(0, -24)
 ignore_rotation = false
-zoom = Vector2(4.64, 4.64)
+zoom = Vector2(9.465, 9.465)
 position_smoothing_enabled = true
 position_smoothing_speed = 7.0
 

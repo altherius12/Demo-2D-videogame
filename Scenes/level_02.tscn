@@ -221,7 +221,7 @@ position = Vector2(200, 260)
 position = Vector2(150, 200)
 
 [node name="Enemy_11" parent="." unique_id=1084221881 instance=ExtResource("4_enemy02")]
-position = Vector2(260, 160)
+position = Vector2(270, 160)
 
 [node name="Enemy_12" parent="." unique_id=893298439 instance=ExtResource("4_enemy02")]
 position = Vector2(100, 300)

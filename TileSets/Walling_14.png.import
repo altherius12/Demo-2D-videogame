@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2c7eme7mj413"
-path="res://.godot/imported/bullet.png-ff1424653e10246c11e3724e402c519e.ctex"
+uid="uid://cjhespunmbol3"
+path="res://.godot/imported/Walling_14.png-1a3a1971d6a1576be97b1327ac23869d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://bullet.png"
-dest_files=["res://.godot/imported/bullet.png-ff1424653e10246c11e3724e402c519e.ctex"]
+source_file="res://TileSets/Walling_14.png"
+dest_files=["res://.godot/imported/Walling_14.png-1a3a1971d6a1576be97b1327ac23869d.ctex"]
 
 [params]
 

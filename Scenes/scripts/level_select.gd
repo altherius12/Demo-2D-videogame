@@ -111,7 +111,8 @@ func _build_cards(editor_preview: bool = false) -> void:
 			fallback_bg.offset_right = -10.0
 			fallback_bg.offset_bottom = -10.0
 			fallback_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			fallback_bg.color = Color(0.05, 0.06, 0.09, 1.0) if unlocked else Color(0.02, 0.02, 0.03, 1.0)
+			fallback_bg.color = Color(0.05, 0.06, 0.09, 0.92) if unlocked else Color(0.02, 0.02, 0.03, 0.92)
+			fallback_bg.use_parent_material = not editor_preview
 			card.add_child(fallback_bg)
 
 		var frame := NinePatchRect.new()

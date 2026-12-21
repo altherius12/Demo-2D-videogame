@@ -68,7 +68,8 @@ func _on_body_entered(body: Node) -> void:
 	_has_hit = true
 	set_deferred("monitoring", false)
 	if body.has_method("take_damage"):
-		body.take_damage(damage)
+		if not body.is_in_group(&"player_destructible") or ignore_group == &"player":
+			body.take_damage(damage)
 	if enable_vfx:
 		_spawn_impact_vfx()
 		_detach_trail()
@@ -237,8 +238,8 @@ func _create_glow_texture() -> Texture2D:
 	return _cached_glow_tex
 
 func _create_bullet_texture() -> Texture2D:
-	if ResourceLoader.exists("res://bullet.png"):
-		var loaded := load("res://bullet.png") as Texture2D
+	if ResourceLoader.exists("res://Shooting VFX/bullet.png"):
+		var loaded := load("res://Shooting VFX/bullet.png") as Texture2D
 		if loaded:
 			return loaded
 			

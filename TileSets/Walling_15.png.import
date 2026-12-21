@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://co7de5q2iyode"
-path="res://.godot/imported/Main_Robot_.png-a9046193198bbca9571f49cdd9422f6d.ctex"
+uid="uid://pj6il83wt2rk"
+path="res://.godot/imported/Walling_15.png-a064f66ace35a53feefcc76dfdb4d45a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Main_Robot_.png"
-dest_files=["res://.godot/imported/Main_Robot_.png-a9046193198bbca9571f49cdd9422f6d.ctex"]
+source_file="res://TileSets/Walling_15.png"
+dest_files=["res://.godot/imported/Walling_15.png-a064f66ace35a53feefcc76dfdb4d45a.ctex"]
 
 [params]
 

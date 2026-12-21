@@ -3,15 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhprwchlklq1d"
-path="res://.godot/imported/Walling_03.png-2b0832894ab123ade531496f28dfc4b0.ctex"
-metadata={
-"vram_texture": false
-}
+valid=false
 
 [deps]
 
 source_file="res://TileSets/Walling_03.png"
-dest_files=["res://.godot/imported/Walling_03.png-2b0832894ab123ade531496f28dfc4b0.ctex"]
 
 [params]
 

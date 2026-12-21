@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://drmrfn6o0xag6"]
 
 [ext_resource type="Script" uid="uid://df3m0mx7f0rdj" path="res://Scenes/scripts/bullet.gd" id="1_bullet"]
-[ext_resource type="Texture2D" uid="uid://2c7eme7mj413" path="res://bullet.png" id="2_bullet_tex"]
+[ext_resource type="Texture2D" uid="uid://2c7eme7mj413" path="res://Shooting VFX/bullet.png" id="2_bullet_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bullet"]
 size = Vector2(6.4, 2.24)

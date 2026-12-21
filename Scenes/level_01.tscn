@@ -80,7 +80,7 @@ size = Vector2(63, 81)
 size = Vector2(63, 80)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_n2m85"]
-size = Vector2(39.074707, 72.16179)
+size = Vector2(63, 81)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yjbb4"]
 size = Vector2(64, 81.5)
@@ -92,19 +92,19 @@ size = Vector2(64, 80)
 size = Vector2(64, 82)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nnuef"]
-size = Vector2(94.126625, 260.3871)
+size = Vector2(64, 161)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fcb2x"]
-size = Vector2(110.52051, 161.6148)
+size = Vector2(62, 82)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kp528"]
 size = Vector2(63, 82)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_m1gfp"]
-size = Vector2(87.23695, 113.00957)
+size = Vector2(63, 81)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qoshf"]
-size = Vector2(87.23682, 113.0096)
+size = Vector2(63, 81)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tp00"]
 atlas = ExtResource("12_penfe")
@@ -285,7 +285,6 @@ shape = SubResource("RectangleShape2D_cs32c")
 
 [node name="Wall_07" type="CollisionShape2D" parent="Walls" unique_id=2051735914]
 position = Vector2(1117.5, 43.499992)
-scale = Vector2(1.6122934, 1.1224777)
 shape = SubResource("RectangleShape2D_n2m85")
 
 [node name="Wall_08" type="CollisionShape2D" parent="Walls" unique_id=1100226567]
@@ -302,12 +301,10 @@ shape = SubResource("RectangleShape2D_cytdt")
 
 [node name="WallPro_02" type="CollisionShape2D" parent="Walls" unique_id=571420151]
 position = Vector2(-39, 365.49997)
-scale = Vector2(0.6799353, 0.6183102)
 shape = SubResource("RectangleShape2D_nnuef")
 
 [node name="WallPro_03" type="CollisionShape2D" parent="Walls" unique_id=125272041]
 position = Vector2(867, 163.99998)
-scale = Vector2(0.5609819, 0.5073791)
 shape = SubResource("RectangleShape2D_fcb2x")
 
 [node name="WallPro_04" type="CollisionShape2D" parent="Walls" unique_id=1022154436]
@@ -316,12 +313,10 @@ shape = SubResource("RectangleShape2D_kp528")
 
 [node name="WallPro_07" type="CollisionShape2D" parent="Walls" unique_id=1116906429]
 position = Vector2(429.5, 244.5)
-scale = Vector2(0.7221714, 0.7167533)
 shape = SubResource("RectangleShape2D_m1gfp")
 
 [node name="WallPro_05" type="CollisionShape2D" parent="Walls" unique_id=107119917]
 position = Vector2(867.5, 325.5)
-scale = Vector2(0.7221714, 0.7167533)
 shape = SubResource("RectangleShape2D_qoshf")
 
 [node name="player" parent="." unique_id=1417856648 instance=ExtResource("2_player")]
@@ -357,7 +352,7 @@ position = Vector2(348, 214)
 scale = Vector2(2.04, 2.04)
 
 [node name="Enemy08" parent="." unique_id=1176723030 instance=ExtResource("8_enemy02")]
-position = Vector2(543, 461)
+position = Vector2(552, 461)
 scale = Vector2(2.45, 2.45)
 
 [node name="Enemy09" parent="." unique_id=100005732 instance=ExtResource("8_enemy02")]
